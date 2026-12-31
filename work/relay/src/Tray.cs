@@ -15,8 +15,8 @@ using Forms=System.Windows.Forms;
 using Path=System.IO.Path;
 [assembly:System.Reflection.AssemblyTitle("Relay")]
 [assembly:System.Reflection.AssemblyProduct("Relay")]
-[assembly:System.Reflection.AssemblyFileVersion("0.21.0.0")]
-[assembly:System.Reflection.AssemblyVersion("0.21.0.0")]
+[assembly:System.Reflection.AssemblyFileVersion("0.23.0.0")]
+[assembly:System.Reflection.AssemblyVersion("0.23.0.0")]
 class Tray : Application{
  [System.Runtime.InteropServices.DllImport("shell32.dll")]
  static extern int SHGetKnownFolderPath([System.Runtime.InteropServices.MarshalAs(System.Runtime.InteropServices.UnmanagedType.LPStruct)] Guid id,uint flags,IntPtr token,out IntPtr path);
@@ -125,7 +125,7 @@ class Tray : Application{
  if(shell!=null){shell.Show();if(shell.WindowState==WindowState.Minimized)shell.WindowState=WindowState.Normal;shell.Activate();return;}
  try{
  var ico=System.Windows.Media.Imaging.BitmapFrame.Create(new Uri(Path.Combine(home,"RelayMark.png")));
- shell=new Window{Title="Relay 0.21",Icon=ico,Width=Math.Min(SystemParameters.WorkArea.Width,1090),Height=Math.Min(SystemParameters.WorkArea.Height,760),MinWidth=725,MinHeight=488,WindowStartupLocation=WindowStartupLocation.CenterScreen,ResizeMode=ResizeMode.CanResize,UseLayoutRounding=true};
+ shell=new Window{Title="Relay 0.23",Icon=ico,Width=Math.Min(SystemParameters.WorkArea.Width,1090),Height=Math.Min(SystemParameters.WorkArea.Height,760),MinWidth=725,MinHeight=488,WindowStartupLocation=WindowStartupLocation.CenterScreen,ResizeMode=ResizeMode.CanResize,UseLayoutRounding=true};
  System.Windows.Shell.WindowChrome.SetWindowChrome(shell,new System.Windows.Shell.WindowChrome{CaptionHeight=40,ResizeBorderThickness=new Thickness(6),GlassFrameThickness=new Thickness(0),UseAeroCaptionButtons=false,CornerRadius=new CornerRadius(0)});
  layout=new Grid();layout.RowDefinitions.Add(new RowDefinition{Height=new GridLength(44)});layout.RowDefinitions.Add(new RowDefinition());
  caption=new Grid();layout.Children.Add(caption);

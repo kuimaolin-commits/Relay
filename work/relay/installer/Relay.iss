@@ -59,6 +59,7 @@ Name: "desktopicon"; Description: "在桌面创建快捷方式"
 [Files]
 Source: "{#Payload}\Relay.exe"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#Payload}\RelayMark.png"; DestDir: "{app}"; Flags: ignoreversion
+Source: "{#Payload}\Relay6.ico"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#Payload}\Relay.html"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#Payload}\host.cjs"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#Payload}\flash-go.ps1"; DestDir: "{app}"; Flags: ignoreversion
@@ -67,7 +68,6 @@ Source: "{#Payload}\Microsoft.Web.WebView2.Core.dll"; DestDir: "{app}"; Flags: i
 Source: "{#Payload}\Microsoft.Web.WebView2.Wpf.dll"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#Payload}\WebView2Loader.dll"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#Payload}\LICENSE-MIT"; DestDir: "{app}"; Flags: ignoreversion
-Source: "{#Payload}\LICENSE-qyin-liquid-glass.txt"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#Payload}\LICENSE-node.txt"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#Payload}\LICENSE-WebView2.txt"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#Payload}\NOTICE-WebView2.txt"; DestDir: "{app}"; Flags: ignoreversion
@@ -91,8 +91,8 @@ Source: "{#Payload}\materials\1440-bloom.png"; DestDir: "{app}\materials"; Flags
 Source: "{#Payload}\materials\1440-lens.png"; DestDir: "{app}\materials"; Flags: ignoreversion
 
 [Icons]
-Name: "{userprograms}\Relay"; Filename: "{app}\Relay.exe"; WorkingDir: "{app}"; Comment: "Relay 局域网互传"
-Name: "{userdesktop}\Relay"; Filename: "{app}\Relay.exe"; WorkingDir: "{app}"; Comment: "Relay 局域网互传"; Tasks: desktopicon
+Name: "{userprograms}\Relay"; Filename: "{app}\Relay.exe"; WorkingDir: "{app}"; IconFilename: "{app}\Relay6.ico"; Comment: "Relay 跨设备互传"
+Name: "{userdesktop}\Relay"; Filename: "{app}\Relay.exe"; WorkingDir: "{app}"; IconFilename: "{app}\Relay6.ico"; Comment: "Relay 跨设备互传"; Tasks: desktopicon
 
 [Run]
 Filename: "{app}\Relay.exe"; WorkingDir: "{app}"; Description: "启动 Relay"; Flags: nowait postinstall skipifsilent
