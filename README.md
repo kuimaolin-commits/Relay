@@ -11,13 +11,14 @@
 
 ## 下载与安装
 
-本仓库根目录提供 0.23 版本产物：
+安装包通过 GitHub Releases 发布，请到 [Releases](https://github.com/kuimaolin-commits/Relay/releases) 页面下载最新版本（当前为 v0.23）：
 
-| 文件 | 说明 |
+| 资源 | 说明 |
 | --- | --- |
 | `Relay-0.23.apk` | Android 安装包（minSdk 26，targetSdk 34） |
 | `Relay-Setup-0.23-x64.exe` | Windows 安装包（Windows 10 1809+，自带 Node 运行时与 WebView2 运行所需 DLL） |
-| `Relay-0.23-更新说明.md` | 0.23 更新内容与实测记录 |
+
+0.23 更新内容与实测记录见仓库中的 `Relay-0.23-更新说明.md`。
 
 使用：
 
