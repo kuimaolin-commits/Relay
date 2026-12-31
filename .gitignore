@@ -1,0 +1,16 @@
+# local build/run artifacts
+work/build*/
+work/jdk/
+work/relay/sign.jks
+work/relay/peer.p12
+work/relay/peer.cer
+work/relay/pcflash-profile/
+work/relay/pcflash-url.txt
+work/relay/flash-offer.json
+work/relay/pcflash-url.json
+outputs/Relay/Windows.html
+outputs/Relay/node.exe
+
+# OS
+Thumbs.db
+.DS_Store
