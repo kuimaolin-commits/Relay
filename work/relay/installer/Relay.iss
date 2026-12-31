@@ -67,6 +67,7 @@ Source: "{#Payload}\Microsoft.Web.WebView2.Core.dll"; DestDir: "{app}"; Flags: i
 Source: "{#Payload}\Microsoft.Web.WebView2.Wpf.dll"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#Payload}\WebView2Loader.dll"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#Payload}\LICENSE-MIT"; DestDir: "{app}"; Flags: ignoreversion
+Source: "{#Payload}\LICENSE-qyin-liquid-glass.txt"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#Payload}\LICENSE-node.txt"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#Payload}\LICENSE-WebView2.txt"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#Payload}\NOTICE-WebView2.txt"; DestDir: "{app}"; Flags: ignoreversion

@@ -104,6 +104,12 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\work\relay\tray.ps1
 
 ## 许可
 
-- 项目本体：MIT（见 `outputs/Relay/LICENSE-MIT`）
-- `outputs/qyin-liquid-glass`：MIT（见该目录 `LICENSE-MIT`），源自 qyin-liquid-glass
-- `node.exe` 未分发，请从 Node.js 官方获取并遵守其许可
+本项目采用 **MIT License** 开源，版权声明与完整许可见根目录 [`LICENSE`](LICENSE)。
+
+- **版权所有**：Copyright (c) 2026 kuimaolin-commits，原著作权与署名权归项目作者所有。
+- **你可以**：免费使用、修改、分发（包括商业用途）以及再许可，无需提前申请。
+- **条件是**：在所有副本或重要部分中保留上述版权声明和许可文本；不得把本项目说成是自己原创。
+- 本项目按“现状”提供，不附带任何明示或暗示的担保。
+- `outputs/qyin-liquid-glass` 采用 MIT License（见该目录的 `LICENSE-MIT`），版权归 Qyin24 所有，其声明需一并保留。
+- `node.exe` 未分发；Windows 发布包内包含的 Node 运行时遵循其自身许可。
+- Android 系统组件、WebView2 等第三方组件遵循各自许可（见 `outputs/Relay/LICENSE-*`）。
