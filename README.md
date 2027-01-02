@@ -11,14 +11,24 @@
 
 ## 下载与安装
 
-安装包通过 GitHub Releases 发布，请到 [Releases](https://github.com/kuimaolin-commits/Relay/releases) 页面下载最新版本（当前为 v0.23）：
+最新版本为 [Relay 0.24](https://github.com/kuimaolin-commits/Relay/releases/tag/v0.24) · [历史版本](https://github.com/kuimaolin-commits/Relay/releases)
 
-| 资源 | 说明 |
+| 下载 | 说明 |
 | --- | --- |
-| `Relay-0.23.apk` | Android 安装包（minSdk 26，targetSdk 34） |
-| `Relay-Setup-0.23-x64.exe` | Windows 安装包（Windows 10 1809+，自带 Node 运行时与 WebView2 运行所需 DLL） |
+| [Android 安装包](https://github.com/kuimaolin-commits/Relay/releases/download/v0.24/Relay-0.24.apk) | Android 8.0 及以上，可覆盖安装 0.23 |
+| [Windows x64 安装程序](https://github.com/kuimaolin-commits/Relay/releases/download/v0.24/Relay-Setup-0.24-x64.exe) | Windows 10 1809 及以上。升级前请从托盘退出旧版 |
+| [SHA-256 校验值](https://github.com/kuimaolin-commits/Relay/releases/download/v0.24/Relay-0.24-SHA256.txt) | 两个安装包的校验文件 |
 
-0.23 更新内容与实测记录见仓库中的 `Relay-0.23-更新说明.md`。
+## 0.24 更新摘要
+
+- 设置末尾新增「关于 Relay」，支持查看版本、打开 GitHub 项目和复制链接。
+- Android 新增振动开关、五档强度和试振。
+- Windows 11 使用原生圆角与标题栏，优化托盘和启动设置。
+- 优化设备选择、闪连重试和文件缩略图。
+
+[完整更新说明和界面预览](Relay-0.24-更新说明.md)
+
+## 闪连互传
 
 使用：
 
@@ -78,7 +88,7 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\work\relay\package.ps1
 # 产物：outputs/Relay/Relay.apk
 ```
 
-`work/relay/Main.java` 与 `work/relay/src/Main.java` 保持同步（构建使用前者）。`package.ps1` 会优先使用 `work/jdk`，否则使用工具链 JDK。
+`work/relay/Main.java` 与 `work/relay/src/Main.java` 保持同步（构建使用后者）。`package.ps1` 会优先使用 `work/jdk`，否则使用工具链 JDK。
 
 ### 3. Windows 程序
 
@@ -95,7 +105,7 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\work\relay\tray.ps1
 
 ### 签名说明
 
-`work/relay/sign.jks` 不纳入仓库（`package.ps1` 缺失时会自动生成新的调试密钥）。因此从源码重新构建的 APK 签名与仓库中的 0.23 发布包不同；若手机上已装发布包，覆盖安装前需先卸载（数据会丢失）。
+`work/relay/sign.jks` 不纳入仓库（`package.ps1` 缺失时会自动生成新的调试密钥）。因此从源码重新构建的 APK 签名与官方发布包不同；若手机上已装发布包，覆盖安装前需先卸载（数据会丢失）。
 
 ## 安全说明
 

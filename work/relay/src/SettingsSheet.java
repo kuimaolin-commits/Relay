@@ -20,7 +20,11 @@ final class SettingsSheet extends FrameLayout {
  final Main host;
  final Main.Bridge bridge;
  final View dim;
- final LinearLayout card, body;
+ final FrameLayout card;
+ final LinearLayout page, body;
+ final String release;
+ private LinearLayout about;
+ private String renderedPeers="";
  final ScrollView scroll;
  final float scale;
  private TextView frameInfo;
@@ -42,7 +46,9 @@ final class SettingsSheet extends FrameLayout {
   setVisibility(GONE);
   dim=new View(h);dim.setOnClickListener(v->dismiss());dim.setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
   addView(dim,new LayoutParams(MATCH_PARENT,MATCH_PARENT));
-  card=column();
+  release=versionName();
+  card=new FrameLayout(h);
+  page=column();card.addView(page,new LayoutParams(MATCH_PARENT,MATCH_PARENT));
   card.setClipToOutline(true);card.setClickable(true);
   addView(card,new LayoutParams(1,1,Gravity.CENTER));
   scroll=new ScrollView(h);scroll.setOverScrollMode(OVER_SCROLL_IF_CONTENT_SCROLLS);
@@ -50,7 +56,7 @@ final class SettingsSheet extends FrameLayout {
   body=column();body.setPadding(dp(20),0,dp(20),dp(18));
   scroll.addView(body,new ScrollView.LayoutParams(MATCH_PARENT,WRAP_CONTENT));
   host.addContentView(this,new ViewGroup.LayoutParams(MATCH_PARENT,MATCH_PARENT));
-  if(Build.VERSION.SDK_INT>=28)card.setAccessibilityPaneTitle("外观与接收");
+  if(Build.VERSION.SDK_INT>=28)card.setAccessibilityPaneTitle("设置");
   resize();
  }
  int dp(float px){return Math.round(px*scale);}
@@ -120,6 +126,7 @@ final class SettingsSheet extends FrameLayout {
   animating=false;
   card.setLayerType(LAYER_TYPE_NONE,null);
   if(opening){card.setScaleX(1);card.setScaleY(1);card.setAlpha(1);dim.setAlpha(1);refreshDevices();return;}
+  removeAbout();page.animate().cancel();page.setAlpha(1);page.setTranslationX(0);
   shown=closing=false;
   setVisibility(GONE);revision++;
   if(host.w!=null&&!host.closed){
@@ -129,7 +136,7 @@ final class SettingsSheet extends FrameLayout {
  }
  void pause(){if(animating){stopMotion();settle(!closing);}}
  void destroy(){
-  removeCallbacks(refreshAction);revision++;
+  removeCallbacks(refreshAction);revision++;removeAbout();page.animate().cancel();
   stopMotion();
  }
  LinearLayout column(){LinearLayout l=new LinearLayout(host);l.setOrientation(LinearLayout.VERTICAL);return l;}
@@ -185,12 +192,145 @@ final class SettingsSheet extends FrameLayout {
  }
  void header(){
   LinearLayout head=new LinearLayout(host);head.setGravity(Gravity.CENTER_VERTICAL);head.setPadding(dp(22),dp(12),dp(12),dp(8));
-  head.addView(label("外观与接收",18,text,true),new LinearLayout.LayoutParams(0,WRAP_CONTENT,1));
+  head.addView(label("设置",18,text,true),new LinearLayout.LayoutParams(0,WRAP_CONTENT,1));
   TextView close=label("×",22,muted,false);close.setGravity(Gravity.CENTER);
   close.setContentDescription("关闭设置");act(close,surface,50,this::dismiss);
-  head.addView(close,new LinearLayout.LayoutParams(dp(36),dp(36)));card.addView(head);
+  head.addView(close,new LinearLayout.LayoutParams(dp(36),dp(36)));page.addView(head);
+ }
+ private static final String REPOSITORY="https://github.com/kuimaolin-commits/Relay";
+ private String versionName(){
+  try{return host.getPackageManager().getPackageInfo(host.getPackageName(),0).versionName;}
+  catch(android.content.pm.PackageManager.NameNotFoundException e){return "Android";}
+ }
+ private void copyRepository(){
+  try{
+   android.content.ClipboardManager clipboard=host.getSystemService(android.content.ClipboardManager.class);
+   clipboard.setPrimaryClip(android.content.ClipData.newPlainText("Relay · GitHub",REPOSITORY));
+   host.core.cue(this,"copy");
+   if(Build.VERSION.SDK_INT<33)host.note("已复制项目链接");
+  }catch(RuntimeException e){host.note("暂时无法复制，请稍后重试");}
+ }
+ private void openRepository(){
+  try{
+   android.content.Intent browser=new android.content.Intent(android.content.Intent.ACTION_VIEW,android.net.Uri.parse(REPOSITORY));
+   host.startActivity(browser.addCategory(android.content.Intent.CATEGORY_BROWSABLE));
+  }catch(RuntimeException e){host.note("没有可用的浏览器，请复制链接后打开");}
+ }
+ private void enterPage(View view,boolean forward){
+  view.animate().cancel();view.setVisibility(VISIBLE);
+  if(!ValueAnimator.areAnimatorsEnabled()){view.setTranslationX(0);view.setAlpha(1);return;}
+  view.setTranslationX(dp(forward?22:-16));view.setAlpha(.35f);
+  view.animate().alpha(1).translationX(0).setDuration(210).setInterpolator(new DecelerateInterpolator(1.65f)).start();
+ }
+ private void removeAbout(){
+  if(about==null)return;
+  about.animate().cancel();card.removeView(about);about=null;
+  page.setVisibility(VISIBLE);
+  if(Build.VERSION.SDK_INT>=28)card.setAccessibilityPaneTitle("设置");
+ }
+ void back(){
+  if(closing)return;
+  if(about==null){dismiss();return;}
+  removeAbout();refresh(false);refreshDevices();enterPage(page,false);
+ }
+ private void showAbout(){
+  if(about!=null||closing||!shown)return;
+  revision++;page.animate().cancel();page.setAlpha(1);page.setTranslationX(0);page.setVisibility(INVISIBLE);
+  about=column();
+  LinearLayout bar=new LinearLayout(host);bar.setGravity(Gravity.CENTER_VERTICAL);bar.setPadding(dp(12),dp(10),dp(12),dp(8));
+  TextView back=label("‹",30,accent,false);back.setGravity(Gravity.CENTER);back.setContentDescription("返回设置");
+  act(back,surface,50,this::back);bar.addView(back,new LinearLayout.LayoutParams(dp(42),dp(42)));
+  TextView title=label("关于 Relay",17,text,true);title.setGravity(Gravity.CENTER);
+  bar.addView(title,new LinearLayout.LayoutParams(0,WRAP_CONTENT,1));
+  TextView close=label("×",22,muted,false);close.setGravity(Gravity.CENTER);close.setContentDescription("关闭设置");
+  act(close,surface,50,this::dismiss);bar.addView(close,new LinearLayout.LayoutParams(dp(42),dp(42)));about.addView(bar);
+  ScrollView sc=new ScrollView(host);sc.setFillViewport(true);sc.setOverScrollMode(OVER_SCROLL_IF_CONTENT_SCROLLS);
+  LinearLayout content=column();content.setGravity(Gravity.CENTER);content.setPadding(dp(20),dp(18),dp(20),dp(28));
+  ImageView mark=new ImageView(host);mark.setImageResource(host.getApplicationInfo().icon);mark.setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
+  // Some launchers use a square mask for adaptive icons. Match the desktop mark inside Relay.
+  mark.setOutlineProvider(new ViewOutlineProvider(){
+   public void getOutline(View v,Outline outline){
+    int w=v.getWidth(),h=v.getHeight();outline.setRoundRect(0,0,w,h,Math.min(w,h)*.24f);
+   }
+  });
+  mark.setClipToOutline(true);
+  content.addView(mark,new LinearLayout.LayoutParams(dp(78),dp(78)));
+  TextView name=label("Relay",29,text,true);name.setPadding(0,dp(11),0,dp(4));name.setGravity(Gravity.CENTER);content.addView(name);
+  TextView version=label("Android   ·   "+release,13,muted,false);version.setGravity(Gravity.CENTER);content.addView(version);
+  TextView intro=label("在附近设备间传送文件和临时文字",14,text,false);
+  intro.setGravity(Gravity.CENTER);intro.setPadding(0,dp(17),0,dp(28));content.addView(intro);
+  LinearLayout project=column();project.setPadding(dp(16),dp(14),dp(16),dp(14));
+  project.setContentDescription("在浏览器中打开 GitHub 项目，kuimaolin-commits/Relay");
+  TextView heading=label("GitHub 项目   ↗",15,accent,true);project.addView(heading);
+  TextView url=label(REPOSITORY.substring("https://github.com/".length()),13,muted,false);
+  url.setPadding(0,dp(5),0,0);project.addView(url);act(project,surface,17,this::openRepository);content.addView(project);
+  TextView copy=label("复制链接",14.5f,accent,true);copy.setGravity(Gravity.CENTER);copy.setMinHeight(dp(48));
+  act(copy,active,24,this::copyRepository);
+  LinearLayout.LayoutParams pair=new LinearLayout.LayoutParams(MATCH_PARENT,WRAP_CONTENT);pair.topMargin=dp(10);content.addView(copy,pair);
+  String id=host.core.self;
+  TextView local=label("本机标识   "+id.substring(0,Math.min(12,id.length())).toUpperCase(Locale.ROOT),12,muted,false);
+  local.setPadding(0,dp(23),0,dp(5));local.setGravity(Gravity.CENTER);local.setTextIsSelectable(true);content.addView(local);
+  sc.addView(content,new ScrollView.LayoutParams(MATCH_PARENT,WRAP_CONTENT));about.addView(sc,new LinearLayout.LayoutParams(MATCH_PARENT,0,1));
+  card.addView(about,new FrameLayout.LayoutParams(MATCH_PARENT,MATCH_PARENT));
+  if(Build.VERSION.SDK_INT>=28)card.setAccessibilityPaneTitle("关于 Relay");
+  enterPage(about,true);
+ }
+ private void feedbackControls(){
+  final TouchFeedback feedback=host.core.feedback;
+  section("触感");
+  LinearLayout block=column();block.setBackground(round(surface,17));block.setPadding(dp(14),dp(3),dp(12),dp(3));
+  body.addView(block);
+  LinearLayout row=new LinearLayout(host);row.setGravity(Gravity.CENTER_VERTICAL);row.setMinimumHeight(dp(48));
+  row.addView(label("振动反馈",14.5f,text,true),new LinearLayout.LayoutParams(0,WRAP_CONTENT,1));
+  Switch toggle=new Switch(host);toggle.setContentDescription("振动反馈");toggle.setChecked(feedback.enabled());toggle.setShowText(false);
+  toggle.setHapticFeedbackEnabled(false);toggle.setMinimumHeight(dp(48));toggle.setMinWidth(dp(48));
+  int[][] states={{android.R.attr.state_checked},{}};
+  toggle.setThumbTintList(ColorStateList.valueOf(Color.WHITE));
+  toggle.setTrackTintList(new ColorStateList(states,new int[]{0xff2582ee,dark?0xff6c717e:0xffafb7c5}));
+  row.addView(toggle);row.setOnClickListener(v->toggle.toggle());block.addView(row);
+  LinearLayout options=column();options.setVisibility(feedback.enabled()?VISIBLE:GONE);block.addView(options);
+  LinearLayout line=new LinearLayout(host);line.setGravity(Gravity.CENTER_VERTICAL);
+  TextView strength=label("",13.5f,muted,false);
+  line.addView(strength,new LinearLayout.LayoutParams(0,WRAP_CONTENT,1));
+  TextView sample=label("试振",13.5f,accent,true);sample.setGravity(Gravity.CENTER);sample.setContentDescription("试振当前强度");
+  act(sample,active,22,()->{if(feedback.legacyMuted())host.note("请先开启系统触感反馈");else host.core.cue(this,"preview");});line.addView(sample,new LinearLayout.LayoutParams(dp(64),dp(40)));
+  options.addView(line);
+  SeekBar slider=new SeekBar(host);slider.setMin(1);slider.setMax(5);slider.setProgress(feedback.level());
+  slider.setContentDescription("振动强度");slider.setSplitTrack(false);slider.setHapticFeedbackEnabled(false);
+  slider.setThumbTintList(ColorStateList.valueOf(dark?0xffdfedff:0xff1376df));
+  slider.setProgressTintList(ColorStateList.valueOf(accent));slider.setProgressBackgroundTintList(ColorStateList.valueOf(muted&0x44ffffff));
+  slider.setPadding(dp(11),0,dp(11),0);options.addView(slider,new LinearLayout.LayoutParams(MATCH_PARENT,dp(45)));
+  SeekBar.OnSeekBarChangeListener change=new SeekBar.OnSeekBarChangeListener(){
+   boolean sliding;
+   void save(int value){
+    host.pref.edit().putInt(TouchFeedback.LEVEL,value).apply();host.core.cue(SettingsSheet.this,"preview");
+   }
+   public void onStartTrackingTouch(SeekBar b){sliding=true;}
+   public void onStopTrackingTouch(SeekBar b){sliding=false;save(b.getProgress());}
+   public void onProgressChanged(SeekBar b,int progress,boolean fromUser){
+    int value=Math.max(1,Math.min(5,progress));
+    strength.setText("强度   "+TouchFeedback.LABELS[value-1]+"  ·  "+value+"/5");
+    if(Build.VERSION.SDK_INT>=30)b.setStateDescription(TouchFeedback.LABELS[value-1]+"，第 "+value+" 档");
+    if(fromUser&&!sliding)save(value);
+   }
+  };
+  change.onProgressChanged(slider,feedback.level(),false);slider.setOnSeekBarChangeListener(change);
+  toggle.setOnCheckedChangeListener((control,on)->{
+   host.pref.edit().putBoolean(TouchFeedback.ENABLED,on).apply();options.setVisibility(on?VISIBLE:GONE);
+   if(on)host.core.cue(this,"preview");
+  });
+  if(!feedback.available())info("未检测到可调振动马达，将尝试系统触感反馈。");
+  else if(feedback.legacyMuted()){
+   info("系统触感已关闭，开启后可试振。");
+   item(body,"系统声音与振动","前往设置  ›",false,()->{
+    try{host.startActivity(new android.content.Intent(android.provider.Settings.ACTION_SOUND_SETTINGS));}
+    catch(RuntimeException ignored){host.note("请在系统声音设置中开启触感反馈");}
+   });
+  }
+  else info("选择设备、长按文件和拖到边缘时轻振。振动受系统触感设置影响。");
  }
  void rateReading(){
+  if(about!=null)return;
   if(frameInfo==null)return;
   int hz=Math.round(host.getWindowManager().getDefaultDisplay().getRefreshRate()),n=host.chosenRate();
   String line="屏幕 "+hz+" Hz";
@@ -232,7 +372,11 @@ final class SettingsSheet extends FrameLayout {
   if(animating){removeCallbacks(refreshAction);postDelayed(refreshAction,380);return;}
   resize();
   String skin=bridge.skin(),glass=bridge.glassStyle();
-  dark=skin.equals("dark")||skin.equals("auto")&&bridge.darkSystem();
+  boolean night=skin.equals("dark")||skin.equals("auto")&&bridge.darkSystem();
+  boolean reopen=about!=null;
+  if(reopen&&night==dark)return;
+  if(reopen)removeAbout();
+  dark=night;
   final int access=bridge.capabilities(),rate=host.chosenRate();
   String policy=host.pref.getString("mode","stars");
   String folder;
@@ -240,7 +384,7 @@ final class SettingsSheet extends FrameLayout {
   List<Integer> hz=new ArrayList<>(Main.supported(host.getWindowManager().getDefaultDisplay()).keySet());
   hz.removeIf(n->n<60);hz.add(0,0);
   DirectLink network=host.core.direct;
-  String state=skin+dark+glass+rate+hz+policy+folder+showDirect+network.mode+network.status+network.devices.hashCode();
+  String state=skin+dark+glass+rate+hz+policy+folder+showDirect+network.mode+network.connected+(showDirect?network.status+network.devices.hashCode():"")+host.core.feedback.legacyMuted();
   if(!force&&state.equals(lastState)&&access==priorAccess){if(shown)rateReading();return;}
   lastState=state;priorAccess=access;
   int oldY=scroll.getScrollY();
@@ -250,11 +394,11 @@ final class SettingsSheet extends FrameLayout {
   dim.setBackgroundColor(dark?0x6e02060a:0x38233456);
   GradientDrawable bg=round(dark?0xff25262a:0xfffbfcff,27);bg.setStroke(Math.max(1,dp(.65f)),dark?0x2effffff:0xebffffff);
   card.setBackground(bg);
-  card.removeAllViews();body.removeAllViews();
-  header();card.addView(scroll,new LinearLayout.LayoutParams(MATCH_PARENT,0,1));
+  page.removeAllViews();body.removeAllViews();renderedPeers="";
+  header();page.addView(scroll,new LinearLayout.LayoutParams(MATCH_PARENT,0,1));
   section("外观");
   String[] skins={"auto","light","dark"};
-  pillGroup(new String[]{"跟随系统","白色","黑色"},Arrays.asList(skins).indexOf(skin),i->{
+  pillGroup(new String[]{"跟随系统","浅色","深色"},Arrays.asList(skins).indexOf(skin),i->{
    String name=skins[i];bridge.appearance(name,name.equals("dark")||name.equals("auto")&&bridge.darkSystem());
    host.js("setSkin('"+name+"')");refresh(true);
   });
@@ -264,8 +408,7 @@ final class SettingsSheet extends FrameLayout {
    host.js("setGlass('"+style+"',false)");refresh(true);
   });
   info(glass.equals("standard")?"柔化底栏后的内容，让文字更清晰。":"保留背景细节和折射，只在文字与图标周围柔化。");
-  boolean touch=host.pref.getBoolean("touch",true);
-  preference("轻触反馈",touch?"跟随系统":"已关闭","touch",touch);
+  feedbackControls();
   section("动效帧率");
   String[] titles=new String[hz.size()];titles[0]="自动";for(int j=1;j<titles.length;j++)titles[j]=hz.get(j)+" Hz";
   pillGroup(titles,Math.max(0,hz.indexOf(rate)),i->chooseRate(hz.get(i)));
@@ -301,9 +444,9 @@ final class SettingsSheet extends FrameLayout {
   item(body,custom?folder:"选择其他文件夹…","›",custom,bridge::askFolder);
   section("我的设备");
   devices=column();body.addView(devices);
-  String id=host.core.self;
-  info("Relay 0.22   ·   本机标识  "+id.substring(0,Math.min(12,id.length())).toUpperCase(Locale.ROOT));
-  if(shown){refreshDevices();if(oldY>0)scroll.scrollTo(0,oldY);}
+  section("应用");
+  item(body,"关于 Relay",release+"   ›",false,this::showAbout);
+  if(shown){if(!reopen)refreshDevices();if(oldY>0)scroll.scrollTo(0,oldY);if(reopen)showAbout();}
  }
  void directOptions(DirectLink d){
   if(!d.status.isEmpty())info(d.status);
@@ -333,14 +476,15 @@ final class SettingsSheet extends FrameLayout {
   }
  }
  void refreshDevices(){
-  if(!shown||host.closed||devices==null)return;
+  if(!shown||closing||animating||about!=null||host.closed||devices==null)return;
   int job=++revision;
   host.core.pool.execute(()->{
    try{
-    JSONArray peers=host.core.peerList();
+    JSONArray peers=host.core.peerList();String snapshot=peers.toString();
     post(()->{
      if(!shown||host.closed||revision!=job)return;
-     if(animating)return;
+     if(animating||closing||about!=null||snapshot.equals(renderedPeers))return;
+     renderedPeers=snapshot;
      devices.removeAllViews();
      if(peers.length()==0)devices.addView(label("请在另一台设备上打开 Relay。",13,muted,false));
      for(int i=0;i<peers.length();i++){
@@ -352,7 +496,7 @@ final class SettingsSheet extends FrameLayout {
        if(!online&&!star)return;
        try{
         host.core.request("star",new JSONObject().put("id",id).put("on",!star));
-        refreshDevices();host.js("window.wakeRelay?.()");host.note(star?"已取消星标":"已加入星标");
+        host.core.cue(this,"star");refreshDevices();host.js("window.wakeRelay?.()");host.note(star?"已取消星标":"已加入星标");
        }catch(Exception e){host.note("请刷新设备后重试");}
       });
      }

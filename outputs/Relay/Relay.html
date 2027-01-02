@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Relay 0.21</title>
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="relay-version" content="0.24"><title>Relay 0.24</title>
 <style id="relayStyle">
 .hostWindow .brand{display:none}.hostWindow aside{padding-top:18px}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -355,6 +355,80 @@ header :is(#refresh,#inRefresh){margin-left:10px;margin-right:auto;opacity:.75}:
   border:1px solid #c3e0ff30;box-shadow:inset 0 1px 0 #eef7ff29,0 18px 60px #040a1a47,0 4px 13px #080e2019;
 }
 
+/* A one-pixel bleed prevents fractional grid tracks from exposing dark seams. */
+:is(#list,#inList) .art img[data-ext]{position:absolute;top:-1px;left:-1px;width:calc(100% + 2px);height:calc(100% + 2px)}
+/* Settings pages share a single scroll region and a stable header. */
+#aboutBack{display:none}
+#modal[data-view=about] .dialogHead{padding-inline:17px}
+#modal[data-view=about] #aboutBack{display:inline-flex;width:32px;height:32px;background:var(--action-fill);color:var(--action-blue)}
+#modal[data-view=about] #dialogBody{margin-inline:0;scrollbar-gutter:auto;padding:10px 23px 6px;text-align:center}
+#modal[data-view=about] .aboutHero{display:flex;align-items:center;flex-direction:column;gap:5px}
+.aboutHero img{display:block;height:76px;width:76px;margin:8px 0 5px}
+.aboutHero strong{font:650 29px/1.18 'Segoe UI Variable','Segoe UI',sans-serif;letter-spacing:-.8px}
+.aboutHero span,.localId,.entryValue,.autoRate span,#projectLink span{color:var(--action-quiet);font-size:13px}
+#modal .aboutHero p{margin:11px 0 22px;color:inherit;font-size:14px}
+#projectLink{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:14px 16px;text-decoration:none;text-align:left;color:var(--action-blue);background:var(--action-fill);border-radius:16px}
+#projectLink strong{display:block;float:none;font-size:15px;font-weight:600}
+#projectLink span{display:block;margin-top:4px;overflow-wrap:anywhere;user-select:text}
+#copyProject{margin-top:10px;background:var(--action-tint);color:var(--action-blue);border-radius:24px;min-height:45px;width:100%;font-weight:600}
+#projectStatus{min-height:23px;line-height:1.45;padding-top:6px;color:var(--action-blue);font-size:12px}
+.localId{user-select:text;cursor:text;font-size:12px;letter-spacing:.35px;font-variant-numeric:tabular-nums;padding:4px 0}
+#modal :is(button,a):focus-visible{outline:2px solid var(--action-blue);outline-offset:1px}
+#modal .option .entryValue{white-space:pre}
+#modal .autoRate,.switchGroup button{display:flex;align-items:center;justify-content:space-between;width:100%;padding:12px 13px}
+#modal .autoRate{background:var(--action-fill);border-radius:14px;margin-top:18px}
+.autoRate strong{font-weight:550}
+.switchGroup{background:var(--action-fill);border-radius:14px;overflow:hidden}
+.switchGroup button{position:relative;min-height:44px;border-radius:0;text-align:left;white-space:normal;gap:12px}
+.switchGroup button+button{border-top:1px solid var(--action-line)}
+.switchGroup button:after{content:'';width:38px;height:21px;flex:none;box-sizing:border-box;background:var(--action-line);border:1px solid var(--action-quiet);border-radius:12px}
+.switchGroup button:before{content:'';width:13px;height:13px;background:var(--action-quiet);position:absolute;right:34px;border-radius:50%;transition:transform .16s}
+.switchGroup [aria-checked=true]:after{background:#176ddc;border-color:transparent}
+.switchGroup [aria-checked=true]:before{background:white;transform:translateX(17px)}
+#modal .switchGroup button:focus-visible{outline-offset:-2px}
+.windowActions{display:flex;gap:8px}
+#dialogBody .windowActions button.option{justify-content:center;flex:1;min-width:0;padding-inline:4px}
+#dialogBody .windowActions button:last-child{color:var(--alert)}
+#dialogBody .windowActions button:last-child:hover{background:#e8313914}
+#dialogBody .rates{background:var(--action-fill);border-radius:23px}
+#dialogBody .rates button{background:transparent;min-height:35px}
+#dialogBody .rates button.sel{background:#464b54;color:#b2d7ff;box-shadow:0 1px 4px #0002}
+[data-skin=light] #dialogBody .rates button.sel{background:white;color:#155bc0}
+#sidebar button[aria-pressed=true]{background:var(--action-tint);color:var(--action-blue)}
+aside:has(#sidebar:empty) .eyebrow{display:none}
+#flashDiscovery[data-phase=error] #flashSignal{color:var(--alert)}
+#flashDiscovery[data-phase=error]{background:var(--action-fill);border-color:var(--action-line)}
+@media(hover:hover){
+ #modal #projectLink:hover,#modal #copyProject:hover,#modal #aboutBack:hover,#modal #close:hover,#modal button.option:not(.selected):hover,.switchGroup button:hover{background:var(--action-tint);color:var(--action-blue)}
+}
+@media(min-width:681px){
+ .hostWindow{--corner:8px;--popup:12px}
+ .hostWindow :is(aside button,.machine,.file,.folderPath,.switchGroup,.autoRate,.choiceCard,#flashDiscovery,#resumeFlash,.transfer),
+ .hostWindow #modal :is(#projectLink,#copyProject,.option,.switchGroup,.autoRate),
+ .hostWindow #deskActions button{border-radius:var(--corner)}
+ .hostWindow #modal[open]{border-radius:var(--popup);width:min(396px,91vw)}
+ .hostWindow #modal .dialogHead{padding-top:15px;padding-bottom:12px}
+ .hostWindow #modal :is(#aboutBack,#close){border-radius:var(--corner)}
+ .hostWindow #modal #dialogBody .option{padding-block:12px}
+ .hostWindow #dialogBody .rates,.hostWindow #dialogBody .rates button{border-radius:var(--corner)}
+ .hostWindow #deviceTitle{display:block;margin-bottom:13px;font-size:16px}
+ .hostWindow #devices{margin-bottom:28px}
+ .hostWindow .machine.current{box-shadow:inset 0 1px #ffffff1f}
+ .hostWindow .machine small{font-size:12px}
+ .hostWindow :is(#list,#inList) .file{border-radius:var(--corner)}
+ .hostWindow :is(#list,#inList) .art{border-radius:5px}
+ .hostWindow :is(#list,#inList) .file:hover{border-color:var(--action-blue)}
+ .hostWindow #modal :is(.switchGroup button,button.option):active{scale:.99}
+}
+@media(max-height:570px){
+ #modal[data-view=about] #dialogBody{padding-block:2px}
+ .aboutHero img{margin:1px 0 3px;width:54px;height:54px}
+ .aboutHero strong{font-size:23px}
+ #modal .aboutHero p{margin:5px 0 13px}
+ #projectLink{padding-block:10px}
+}
+@media(prefers-reduced-motion:reduce){.switchGroup button:before{transition:none}}
+
 .sharedPreview{font:inherit;line-height:1.48;max-height:24vh;overflow:auto;padding:16px;border-radius:20px;background:color-mix(in srgb,currentColor 6%,transparent);white-space:pre-wrap;overflow-wrap:anywhere;user-select:text}
 #phoneTabs.qg-host{overflow:visible!important;clip-path:none!important;contain:none}
 #phoneTabs .qg-base,#phoneTabs .qg-lens.qg-pill{border-radius:999px;overflow:hidden}
@@ -444,8 +518,8 @@ header :is(#refresh,#inRefresh){margin-left:10px;margin-right:auto;opacity:.75}:
 }
 
 </style>
-<body><aside><div class="brand"><i data-i="logo"></i>Relay</div><button id="navSend" class="sel"><i data-i="sync"></i>互传</button><button id="navGet"><i data-i="inbox"></i>已接收</button><div class="eyebrow">我的设备</div><div id="sidebar"></div><div class="spacer"></div><button id="link"><i data-i="settings"></i>接收与信任</button><div id="thispc"><i data-i="pc"></i>Windows · 0.23</div></aside>
-<main><div id="pageStack"><div class="pane" id="pane"><div id="feed" class="sendFeed"><header><h1 id="title">互传</h1><button id="refresh" class="tool" aria-label="刷新附近设备" title="刷新附近设备"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M20 4v6h-6M4 20v-6h6M20 10a8.2 8.2 0 0 0-14.5-3M4 14a8.2 8.2 0 0 0 14.5 3"/></svg></button><button id="settings" class="tool" aria-label="连接设置"><i data-i="settings"></i></button></header>
+<body><aside><div class="brand"><i data-i="logo"></i>Relay</div><button id="navSend" class="sel"><i data-i="sync"></i>互传</button><button id="navGet"><i data-i="inbox"></i>已接收</button><div class="eyebrow">我的设备</div><div id="sidebar"></div><div class="spacer"></div><button id="link"><i data-i="settings"></i>设置</button><div id="thispc"><i data-i="pc"></i>Windows · 0.24</div></aside>
+<main><div id="pageStack"><div class="pane" id="pane"><div id="feed" class="sendFeed"><header><h1 id="title">互传</h1><button id="refresh" class="tool" aria-label="刷新附近设备" title="刷新附近设备"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M20 4v6h-6M4 20v-6h6M20 10a8.2 8.2 0 0 0-14.5-3M4 14a8.2 8.2 0 0 0 14.5 3"/></svg></button><button id="settings" class="tool" aria-label="设置"><i data-i="settings"></i></button></header>
 <button id="resumeFlash" hidden>闪连仍已连接<span>返回闪连 ›</span></button>
 <section id="flashDiscovery" hidden aria-label="闪连互传">
  <div id="flashSignal" aria-hidden="true">
@@ -458,13 +532,13 @@ header :is(#refresh,#inRefresh){margin-left:10px;margin-right:auto;opacity:.75}:
 <div class="row"><h2><span id="sectionTitle">最近文件</span><span id="count">0</span></h2><div id="deskActions" class="buttons"><button class="secondary" id="pick" aria-haspopup="menu"><i data-i="plus"></i>添加文件</button><button class="clipAction" id="pasteDesk">剪贴板</button></div><button id="more" class="tool" aria-label="文件选项"><i data-i="dots"></i></button></div>
 <div id="mobileActions"><button class="primary" id="choose" aria-haspopup="menu"><i data-i="plus"></i>添加文件</button><button class="clipAction" id="clipboard">剪贴板</button></div>
 <button id="access" hidden>允许显示最近的照片、音乐和视频</button><div id="list"></div></div><div id="foot"></div><i class="topShade" aria-hidden="true"></i></div>
-<div class="pane parked" inert id="inPane"><div id="inFeed"><header><h1 id="inTitle">已接收</h1><button id="inRefresh" class="tool" aria-label="刷新附近设备" title="刷新附近设备"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M20 4v6h-6M4 20v-6h6M20 10a8.2 8.2 0 0 0-14.5-3M4 14a8.2 8.2 0 0 0 14.5 3"/></svg></button><button id="inSettings" class="tool" aria-label="连接设置"><i data-i="settings"></i></button></header>
+<div class="pane parked" inert id="inPane"><div id="inFeed"><header><h1 id="inTitle">已接收</h1><button id="inRefresh" class="tool" aria-label="刷新附近设备" title="刷新附近设备"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M20 4v6h-6M4 20v-6h6M20 10a8.2 8.2 0 0 0-14.5-3M4 14a8.2 8.2 0 0 0 14.5 3"/></svg></button><button id="inSettings" class="tool" aria-label="设置"><i data-i="settings"></i></button></header>
 <div class="row"><h2>收件箱<span id="inCount">0</span></h2><div class="inTools"><button id="inDone" hidden>完成</button><button id="inMore" class="tool" aria-label="收件箱文件选项" disabled><i data-i="dots"></i></button></div></div>
 <div id="inList" class="inbox"></div></div><div id="inFoot"></div></div></div>
 <section id="meters" aria-label="传输进度" hidden></section>
 <div role="tablist" id="phoneTabs"><button role="tab" aria-selected="true"><i data-i="sync"></i><span data-qg-text>互传</span></button><button role="tab" aria-selected="false"><i data-i="inbox"></i><span data-qg-text>接收</span></button></div>
 </main><canvas id="fx"></canvas><div id="toast" hidden></div><input type="file" multiple hidden id="input">
-<dialog id="modal"><div class="dialogHead"><h2 id="modalTitle"></h2><button class="tool" id="close" aria-label="关闭"><i data-i="x"></i></button></div><div id="dialogBody"></div><p id="message"></p></dialog>
+<dialog id="modal" aria-labelledby="modalTitle"><div class="dialogHead"><button id="aboutBack" class="tool" aria-label="返回设置"><svg width="20" height="20" fill="none" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><h2 id="modalTitle"></h2><button class="tool" id="close" aria-label="关闭"><i data-i="x"></i></button></div><div id="dialogBody"></div><p id="message"></p></dialog>
 <!-- qyin:begin 3.0.2 button,tabs,surface -->
 <style>
 /*! Qyin Liquid Glass 3.0.2 | Copyright (c) 2026 Qyin24 | MIT */
@@ -2572,22 +2646,40 @@ void main(){
 const extOf=f=>(f?.name?.match(/\.([A-Za-z0-9]{1,6})$/)?.[1]||'FILE').toUpperCase()
 const badges=new Map()
 function iconTile(ext){
- if(badges.has(ext))return badges.get(ext)
+ const night=document.documentElement.dataset.skin==='dark',key=(night?'D':'L')+ext
+ if(badges.has(key))return badges.get(key)
  const audio=/^(WAV|MP3|OGG|M4A|OPUS|APE|FLAC|AAC|ALAC|WMA)$/.test(ext)
  const video=/^(MP4|MOV|AVI|WEBM|MKV|M4V|WMV)$/.test(ext)
  const zip=/^(ZIP|RAR|7Z|GZ|TAR|XZ|BZ2)$/.test(ext)
- const colors=audio?['#fe9a88','#e33167']:video?['#b794ff','#6947ed']:zip?['#ffdb81','#d38127']:ext==='PDF'?['#ff8982','#c53336']:/^(CSV|XLSX?)$/.test(ext)?['#69dec2','#0d8b7a']:['#72bafe','#3266dc']
+ const palette=audio?['#fe769d','#ce2352']:video?['#ae88fe','#6848df']:zip?['#fbb746','#cc710d']:ext==='PDF'?['#ff7668','#d92f38']:/^(CSV|XLSX?|APK|APKS)$/.test(ext)?['#36c6a7','#00806f']:['#4fa8ff','#245ede']
  const tile=document.createElement('canvas');tile.width=320;tile.height=240
- const c=tile.getContext('2d'),g=c.createLinearGradient(0,0,150,260)
- g.addColorStop(0,colors[0]);g.addColorStop(1,colors[1]);c.fillStyle=g;c.fillRect(0,0,320,240)
- c.fillStyle='white';c.lineWidth=8;c.strokeStyle='white';c.lineJoin=c.lineCap='round'
- if(audio){[20,40,75,37,56,89,41,24,15].forEach((h,i)=>{c.beginPath();c.moveTo(96+16*i,99-h/2);c.lineTo(96+16*i,99+h/2);c.stroke()})}
- else if(video){c.beginPath();c.arc(160,96,47,0,7);c.stroke();c.beginPath();c.moveTo(148,73);c.lineTo(184,96);c.lineTo(148,119);c.fill()}
- else{c.beginPath();c.moveTo(124,146);c.lineTo(124,50);c.lineTo(172,50);c.lineTo(198,76);c.lineTo(198,146);c.closePath();c.stroke()
- if(zip){for(let i=0;i<6;i++)c.fillRect(147+10*(i%2),55+i*11,9,10);c.fillRect(145,122,23,11)}
- else{c.fillRect(140,95,41,7);c.fillRect(140,115,28,7)}}
- c.textAlign='center';c.font='bold 29px Segoe UI,sans-serif';c.fillText(ext,160,194)
- let url=tile.toDataURL('image/png');badges.set(ext,url);return url
+ const c=tile.getContext('2d')
+ c.fillStyle=night?'#25282f':'#f8faff';c.fillRect(0,0,320,240)
+ const tint=c.createLinearGradient(10,0,310,240)
+ tint.addColorStop(0,palette[0]+(night?'0c':'0a'));tint.addColorStop(1,palette[0]+(night?'32':'2b'))
+ c.fillStyle=tint;c.fillRect(0,0,320,240)
+ const ink=c.createLinearGradient(127,48,195,184)
+ ink.addColorStop(0,palette[0]);ink.addColorStop(1,palette[1])
+ c.fillStyle=ink;c.shadowColor=palette[1]+'33';c.shadowOffsetY=9;c.shadowBlur=15
+ c.beginPath();c.moveTo(128,44);c.lineTo(177,44);c.lineTo(210,77);c.lineTo(210,154)
+ c.quadraticCurveTo(210,170,194,170);c.lineTo(126,170);c.quadraticCurveTo(110,170,110,154)
+ c.lineTo(110,62);c.quadraticCurveTo(110,44,128,44);c.closePath();c.fill()
+ c.shadowColor='transparent';c.fillStyle='#ffffff99';c.beginPath();c.moveTo(177,44);c.lineTo(177,65);c.quadraticCurveTo(177,77,189,77);c.lineTo(210,77);c.fill()
+ c.strokeStyle='#fff';c.fillStyle='#fff';c.lineCap='round';c.lineJoin='round';c.lineWidth=6
+ if(audio){
+  ;[16,32,49,24,39,19,10].forEach((h,i)=>{c.beginPath();c.moveTo(130+10*i,117-h/2);c.lineTo(130+10*i,117+h/2);c.stroke()})
+ }else if(video){
+  c.beginPath();c.moveTo(147,95);c.lineTo(181,117);c.lineTo(147,139);c.fill()
+ }else if(zip){
+  for(let i=0;i<7;i++)c.fillRect(151+9*(i%2),44+10*i,9,9)
+  c.strokeRect(152,120,16,19)
+ }else{
+  for(const [y,w] of [[96,40],[115,51],[134,30]]){c.beginPath();c.moveTo(134,y);c.lineTo(134+w,y);c.stroke()}
+ }
+ c.fillStyle=night?'#e4e8f4':'#485774';c.textAlign='center';c.font='600 25px "Segoe UI",sans-serif';c.fillText(ext,160,211)
+ const url=tile.toDataURL('image/png')
+ if(badges.size>=48)badges.delete(badges.keys().next().value)
+ badges.set(key,url);return url
 }
 // One physical display policy for tabs, glints, drag layers and the native overlay.
 function materialDpr(){
@@ -2621,6 +2713,10 @@ function reportFrames(value,hz){
 }
 function ratesPanel(box){
  refreshScreen()
+ if(!native){
+  const info=node('div','',box);info.className='autoRate'
+  node('strong','动效帧率',info);node('span','跟随显示器刷新率',info);return
+ }
  node('h3','动效帧率',box)
  const row=node('div','',box);row.className='rates frameRates'
  const options=[0,...displayInfo.rates.filter(hz=>hz>=60&&hz<=240)]
@@ -2905,7 +3001,7 @@ function fileRow(o,received){
  if(o.url)image.src=o.url
  else if(hasFrame(f)){
   image.hidden=true;el.classList.add(o.tried&&!o.reading?'unavailable':'waiting')
- }else image.src=iconTile(extOf(f))
+ }else{image.dataset.ext=extOf(f);image.src=iconTile(image.dataset.ext)}
  if(mediaKind(f)==='video')art.classList.add('film')
  if(received&&canManageInbox()){
   const more=document.createElement('button')
@@ -2953,11 +3049,12 @@ function deviceUI(){
  for(const p of online){
   const el=document.createElement('button');el.className='machine'+(p.id===peer?' current':'');el.dataset.device=p.id
   el.innerHTML=icon(p.type==='pc'||(!p.type&&mobile)?'pc':'phone')+'<div><strong></strong><small></small></div>'
-  el.querySelector('strong').textContent=p.name;el.querySelector('small').textContent=flashMode?'Wi-Fi 直连':p.id===peer&&canPreview()?'已连接 · 可预览':'已连接'
-  el.onclick=()=>{if(drag||busy||!p.online)return;peer=pickedTarget=peer===p.id?'':p.id;deviceUI();if(peer)signalPick(peer)}
+  el.querySelector('strong').textContent=p.name;el.setAttribute('aria-pressed',String(p.id===peer))
+  el.querySelector('small').textContent=p.id===peer?(flashMode?'已选择 · 直连':canPreview()?'已选择 · 可预览':'已选择'):flashMode?'直连在线':'在线'
+  el.onclick=()=>{if(drag||busy||!p.online)return;peer=pickedTarget=peer===p.id?'':p.id;touchCue('select');deviceUI();if(peer)signalPick(peer)}
   const box=document.createElement('div');box.className='deviceWrap';box.append(el);devices.append(box)
   el.title=p.name;const fav=document.createElement('button');fav.className='star'+(p.star?' starred':'');fav.textContent=p.star?'★':'☆';fav.title=p.star?'取消信任':'设为信任设备';fav.onclick=()=>toggleStar(p);fav.dataset.peer=p.id;fav.setAttribute('aria-label',fav.title);fav.setAttribute('aria-pressed',String(!!p.star));box.append(fav)
-  const b=document.createElement('button');b.innerHTML=icon(p.type==='pc'?'pc':'phone');b.append(p.name+(p.star?'  ★':''));b.title=el.title;b.onclick=el.onclick;$('sidebar').append(b)
+  const b=document.createElement('button');b.innerHTML=icon(p.type==='pc'?'pc':'phone');b.append(p.name+(p.star?'  ★':''));b.title=el.title;b.setAttribute('aria-pressed',String(p.id===peer));b.onclick=el.onclick;$('sidebar').append(b)
  }
  if(!online.length){
   const empty=document.createElement('button');empty.className='noDevices'
@@ -4282,31 +4379,50 @@ async function launchText(server,x,y,s,level){
 
 // Windows bridge: host.cjs exposes /flash and /state.flash, there is no RelayNative on PC.
 let pcFlash={active:false,connected:false,frequency:0,busy:false,joining:false,help:'',status:'',devices:[],ap:true}
-function pcFlashRequest(action){
- fetch('/flash',{method:'POST',headers:{Authorization:'Bearer '+location.hash.slice(1),'Content-Type':'application/json'},body:JSON.stringify({action})})
- .then(r=>r.ok?r.json():null).then(s=>{if(s){pcFlash=s;if(flashMode)readFlash(true);else readFlash('restore')}})
- .catch(()=>{pcFlash.status='电脑闪连不可用';if(flashMode)readFlash(true)})
+let pcFlashSequence=0,pcFlashPending=false,pcFlashFirst=true
+async function pcFlashRequest(action){
+ const sequence=++pcFlashSequence
+ pcFlashPending=true;pcFlashFirst=false
+ try{
+  const r=await fetch('/flash',{method:'POST',headers:{Authorization:'Bearer '+location.hash.slice(1),'Content-Type':'application/json'},body:JSON.stringify({action}),signal:AbortSignal.timeout?.(12000)})
+  if(!r.ok)throw Error('flash')
+  const state=await r.json()
+  if(sequence!==pcFlashSequence)return
+  pcFlash=state
+ }catch{
+  if(sequence!==pcFlashSequence)return
+  pcFlash={...pcFlash,active:false,connected:false,status:'电脑闪连未响应，请检查无线网卡后重试。',help:'flash'}
+ }finally{
+  if(sequence===pcFlashSequence){
+   pcFlashPending=false
+   readFlash(true)
+  }
+ }
 }
 window.__relayFlash={
  state(){return JSON.stringify(pcFlash)},
  action(action){
   if(action==='help'||action==='join'||action==='pause')return
   if(action==='open'||action==='retry'){
-   pcFlash.active=true;pcFlash.connected=false;pcFlash.help='';pcFlash.status='正在启动电脑闪连…'
+   if(pcFlashPending&&pcFlash.active)return
+   // Returning during a transfer must not tear down a confirmed connection.
+   if(pcFlash.active&&pcFlash.connected){readFlash(true);return}
+   pcFlash={...pcFlash,active:true,connected:false,help:'',status:'正在启动电脑闪连…'}
    if(flashMode)readFlash(true)
    pcFlashRequest('open');return
   }
-  pcFlash.active=false;pcFlash.connected=false;pcFlash.devices=[];pcFlash.status='';pcFlash.help=''
+  pcFlash={...pcFlash,active:false,connected:false,devices:[],status:'',help:''}
   if(flashMode)readFlash(true)
   pcFlashRequest(action)
  }
 }
-window.__relayFlashSync=function(data){
- if(!data||!data.flash)return
+window.__relayFlashSync=function(data,atSequence){
+ if(!data?.flash||pcFlashPending||atSequence!==undefined&&atSequence!==pcFlashSequence)return
+ const first=pcFlashFirst;pcFlashFirst=false
  const next=data.flash
  if(JSON.stringify(next)===JSON.stringify(pcFlash))return
  pcFlash=next
- if(flashMode)readFlash(true);else readFlash('restore')
+ readFlash(first&&!flashMode?'restore':true)
 }
 
 // Keeping the mounted list lets a transfer-mode change preserve every selected file.
@@ -4333,7 +4449,7 @@ function readFlash(force=false){
  const encoded=(flashNative?RelayNative.flashState():window.__relayFlash.state())||'{}'
  if(!flashMode){
   const state=JSON.parse(encoded)
-  $('resumeFlash').hidden=!state.active
+  $('resumeFlash').hidden=!(state.active&&state.connected)
   if(!flashChanging&&state.active&&force==='restore')chooseTransport(true)
   return
  }
@@ -4343,18 +4459,31 @@ function readFlash(force=false){
  const online=visibleRelayPeers(),d=flashInfo,ready=online.length>0&&d.connected
  const band=d.frequency>=5925?'6 GHz':d.frequency>=4900?'5 GHz':d.frequency>=2400?'2.4 GHz':''
  if(!ready&&autoTarget){autoTarget='';peer=pickedTarget=''}
- if(ready&&!autoTarget){
+ if(ready&&!autoTarget&&online.length===1){
   autoTarget=online[0].id;peer=pickedTarget=autoTarget
   if(!document.hidden&&!mode&&!busy)signalPick(peer)
  }
- const waiting=!d.active&&!d.busy
- $('flashDiscovery').dataset.phase=ready?'ready':d.joining||d.connected?'joining':waiting?'idle':'scan'
- $('flashHeading').textContent=ready?'闪连已就绪':d.busy?'其他直连正在使用':d.joining?'正在建立直连':d.connected?'正在确认设备':waiting?'闪连待启动':'发现附近的设备'
- $('flashDetail').textContent=ready?(band?band+' · Wi-Fi 直连':d.ap?'同一闪连网络 · 无需路由器':'已通过 Wi-Fi 直连 · 无需路由器'):d.busy?'请先在设置里断开其他直连或热点':d.help?d.help:waiting?'正在启动附近发现…':d.status||'请对方也打开「闪连互传」'
+ const waiting=!d.active&&!d.busy,openSettings=flashNative&&!!d.help,failed=waiting&&!!(d.help||d.status)
+ let phase='scan',heading=d.ap?'等待设备加入':'正在查找附近设备',detail=d.status||'请在另一台设备上打开「闪连互传」'
+ if(ready){
+  phase='ready';heading='闪连已就绪'
+  detail=band?band+' · Wi-Fi 直连':d.ap?'已加入闪连网络':'已通过 Wi-Fi 直连'
+ }else if(d.busy){
+  phase='idle';heading='其他直连正在使用';detail='请先在设置里断开其他直连或热点'
+ }else if(d.connected){
+  phase='joining';heading='正在确认设备';detail='直连已建立，正在等待对方的 Relay 响应'
+ }else if(d.joining){
+  phase='joining';heading='正在建立直连'
+ }else if(waiting){
+  phase=failed?'error':'idle';heading=openSettings?'需要系统授权':failed?'闪连暂不可用':'闪连待启动'
+  detail=d.status||'请在两台设备上打开「闪连互传」'
+ }
+ $('flashDiscovery').dataset.phase=phase
+ $('flashHeading').textContent=heading;$('flashDetail').textContent=detail
  const b=$('flashAction')
  b.hidden=!waiting&&!ready&&!d.joining&&!d.connected
- b.textContent=ready||d.connected?'断开':d.joining?'取消':d.help?'去设置':'重试'
- b.onclick=()=>{if(d.connected||d.joining)closeFlashConnection();else flashCommand(d.help?'help':'retry')}
+ b.textContent=ready||d.connected?'断开':d.joining?'取消':openSettings?'去设置':'重试'
+ b.onclick=()=>{if(d.connected||d.joining)closeFlashConnection();else flashCommand(openSettings?'help':'retry')}
  $('deviceTitle').textContent=ready?'已连接设备':online.length?'附近设备':'可闪连的设备'
  $('deviceTitle').hidden=!ready&&!d.devices?.length
  $('devices').hidden=$('deviceTitle').hidden
@@ -4366,7 +4495,7 @@ function renderFlashCandidates(container){
   el.innerHTML=icon('phone')+'<div><strong></strong><small>轻点连接</small></div>'+flashBolt
   el.querySelector('strong').textContent=d.name
   el.setAttribute('aria-label','闪连 '+d.name)
-  el.onclick=()=>flashCommand('join',d.key)
+  el.onclick=()=>{touchCue('select');flashCommand('join',d.key)}
  }
 }
 function chooseTransport(direct,disconnected=false){
@@ -4449,7 +4578,7 @@ function closePanel(){
  const panel=$('modal')
  if(!panel.open||closingPanel)return
  cancelAnimationFrame(panelTick)
- if(opening!=='settings'||limitMotion||!panelOrigin){panel.close();return}
+ if(!['settings','about'].includes(opening)||limitMotion||!panelOrigin){panel.close();return}
  closingPanel=true
  const style=getComputedStyle(panel),from={transform:style.transform,opacity:style.opacity}
  const end=originTransform(panel);measureMotion(236)
@@ -4464,7 +4593,7 @@ function closePanel(){
  panelMotion=panel.animate([from,{transform:end,opacity:0}],{duration:236,easing:'cubic-bezier(.48,.04,.32,1)',fill:'forwards'})
  panelMotion.onfinish=done
 }
-$('modal').addEventListener('cancel',e=>{e.preventDefault();closePanel()})
+$('modal').addEventListener('cancel',e=>{e.preventDefault();navigatePanelBack()})
 function dialog(title,kind){
  clearTimeout(timer);$('toast').hidden=true;closeChoice()
  if(drag)releaseInput()
@@ -4505,7 +4634,9 @@ try{themePref=native?RelayNative.skin():localStorage.getItem('relaySkin')||'auto
 function setSkin(choice){
  themePref=choice
  const dark=choice==='dark'||choice==='auto'&&(native?RelayNative.darkSystem():scheme.matches)
- document.documentElement.dataset.skin=dark?'dark':'light'
+ const nextSkin=dark?'dark':'light',changed=document.documentElement.dataset.skin!==nextSkin
+ document.documentElement.dataset.skin=nextSkin
+ if(changed)document.querySelectorAll('.art img[data-ext]').forEach(img=>{img.src=iconTile(img.dataset.ext)})
  document.documentElement.style.colorScheme=dark?'dark':'light'
  window.chrome?.webview?.postMessage(dark?"dark":"light")
  if(native)RelayNative.appearance(choice,dark)
@@ -4525,7 +4656,7 @@ function glassOptions(box){
 function skinOptions(box){
  node('h3','外观',box)
  const row=node('div','',box);row.className='rates skin'
- for(const [id,label] of [['auto','跟随系统'],['light','白色'],['dark','黑色']]){
+ for(const [id,label] of [['auto','跟随系统'],['light','浅色'],['dark','深色']]){
  const b=node('button',label,row)
  const mark=()=>{b.classList.toggle('sel',themePref===id);b.setAttribute('aria-pressed',String(themePref===id))}
  b.onclick=()=>{setSkin(id);row.querySelectorAll('button').forEach(el=>el.mark())};b.mark=mark;mark()
@@ -4645,7 +4776,7 @@ function transferTick(m){
 }
 function appBack(){
  if(closeChoice())return true
- if($('modal').open){closePanel();return true}
+ if($('modal').open){navigatePanelBack();return true}
  if(drag){finish({pointerId:drag.id});return true}
  if(mode===1&&selectingInbox){leaveInbox();return true}
  if(mode===1){switchMode(0);return true}
@@ -4693,16 +4824,24 @@ function desktopPrefs(box){
  node('h3','启动与窗口',box)
  const run=key=>window.chrome.webview.postMessage('desktop:'+key)
  if(!winOptions){run('read');return}
- const toggle=(name,i,key)=>option(box,name,()=>run(key),winOptions[i]==='1')
- toggle('登录 Windows 后自动启动到托盘',0,'startup')
+ const group=node('div','',box);group.className='switchGroup'
+ const toggle=(name,i,key,invert=false)=>{
+  const b=node('button',name,group);b.type='button';b.setAttribute('role','switch')
+  b.dataset.pref=key;b.setAttribute('aria-checked',String((winOptions[i]==='1')!==invert))
+  b.onclick=()=>run(key)
+ }
+ toggle('登录后自动启动到托盘',0,'startup')
  toggle('最小化时收起到托盘',1,'min')
- const close=winOptions[2]==='1'
- option(box,'关闭窗口时留在托盘',()=>{if(close)run('close')},!close)
- option(box,'关闭窗口时退出应用',()=>{if(!close)run('close')},close)
- option(box,'立即收起到托盘',()=>{closePanel();run('tray')})
- option(box,'退出 Relay',()=>run('quit'))
+ toggle('关闭窗口时留在托盘',2,'close',true)
+ node('p',winOptions[2]==='1'?'关闭窗口将退出 Relay，并停止接收。':'关闭窗口后仍能接收文件。',box)
+ const actions=node('div','',box);actions.className='windowActions'
+ option(actions,'收起到托盘',()=>{closePanel();run('tray')})
+ option(actions,'退出 Relay',()=>run('quit'))
 }
 if(winShell)window.chrome.webview.addEventListener?.('message',({data})=>{
+ if(data==='github-error')projectStatus('打不开浏览器，请复制项目链接')
+ if(data==='github-copied')projectStatus('已复制项目链接')
+ if(data==='github-copy-error')projectStatus('剪贴板正忙，请稍后重试')
  if(data==='folder-error'){
   const msg='无法写入此文件夹，请检查磁盘连接和权限。'
   if($('modal').open)$('message').textContent=msg
@@ -4712,9 +4851,76 @@ if(winShell)window.chrome.webview.addEventListener?.('message',({data})=>{
  if(data==='incoming-clip')wakeRelay()
  if(data==='prefs-error')notify('设置未保存，请检查登录启动项或系统权限')
  if(typeof data==='string'&&/^prefs:[01]{3}$/.test(data)){
- winOptions=data.slice(6);if(opening==='settings')settings()
+ const focus=document.activeElement?.dataset?.pref,changed=winOptions!==data.slice(6)
+ winOptions=data.slice(6)
+ if(changed&&opening==='settings'){settings();if(focus)document.querySelector('[data-pref="'+focus+'"]')?.focus({preventScroll:true})}
  }
 })
+let settingsOffset=0
+const release=document.querySelector('meta[name="relay-version"]').content
+const projectURL='https://github.com/kuimaolin-commits/Relay'
+function settingsPeers(){
+ const list=$('settingsPeers');if(!list||opening!=='settings')return
+ const focused=document.activeElement?.dataset?.trustId
+ list.replaceChildren()
+ if(!peers.length)node('p','请在另一台设备上打开 Relay。',list)
+ for(const p of peers){
+  const b=option(list,(p.star?'★  ':'☆  ')+p.name,()=>toggleStar(p),p.star)
+  b.dataset.trustId=p.id;b.setAttribute('aria-pressed',String(!!p.star))
+  node('small',(p.online?'在线':'离线')+'  ·  '+p.id.slice(0,12).toUpperCase(),b.firstChild)
+  if(focused===p.id)b.focus({preventScroll:true})
+ }
+}
+function navigatePanelBack(){
+ if(closingPanel)return
+ if(opening!=='about'){closePanel();return}
+ settings()
+ $('dialogBody').scrollTop=settingsOffset
+ $('aboutRelay')?.focus({preventScroll:true})
+ animateSubpage(false)
+}
+$('aboutBack').onclick=navigatePanelBack
+$('modal').addEventListener('keydown',e=>{
+ if(opening==='about'&&e.altKey&&e.key==='ArrowLeft'){e.preventDefault();navigatePanelBack()}
+})
+function animateSubpage(forward){
+ if(limitMotion)return
+ $('dialogBody').animate([{opacity:.32,transform:'translateX('+(forward?20:-14)+'px)'},{opacity:1,transform:'none'}],{duration:210,easing:'cubic-bezier(.2,.8,.22,1)'})
+}
+function projectStatus(text){
+ if(opening==='about'&&$('projectStatus'))$('projectStatus').textContent=text
+}
+function showAbout(){
+ if(closingPanel||opening!=='settings')return
+ settingsOffset=$('dialogBody').scrollTop
+ const box=dialog('关于 Relay','about')
+ const hero=node('div','',box);hero.className='aboutHero'
+ const mark=node('img','',hero);mark.width=mark.height=76;mark.alt='';mark.src='data:image/png;base64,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'
+ node('strong','Relay',hero)
+ node('span',(native?'Android':winShell?'Windows x64':'网页版')+'   ·   '+release,hero).id='aboutVersion'
+ node('p','在附近设备间传送文件和临时文字',hero)
+ const link=node('a','',box)
+ Object.assign(link,{id:'projectLink',href:projectURL,target:'_blank',rel:'noopener noreferrer',referrerPolicy:'no-referrer',title:projectURL})
+ const text=node('div','',link)
+ node('strong','GitHub 项目',text);node('span',new URL(projectURL).pathname.slice(1),text)
+ link.insertAdjacentHTML('beforeend','<svg width="20" height="20" fill="none" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>')
+ if(winShell)link.onclick=e=>{e.preventDefault();window.chrome.webview.postMessage('desktop:github')}
+ const copy=node('button','复制链接',box);copy.id='copyProject'
+ copy.onclick=async()=>{
+  if(winShell){window.chrome.webview.postMessage('desktop:copy-github');return}
+  try{await navigator.clipboard.writeText(projectURL);projectStatus('已复制项目链接')}
+  catch{projectStatus('请长按或右键点击项目链接进行复制')}
+ }
+ const status=node('div','',box);status.id='projectStatus';status.setAttribute('role','status')
+ if(identity)node('div','本机标识   '+identity.slice(0,12).toUpperCase(),box).className='localId'
+ box.scrollTop=0;$('aboutBack').focus({preventScroll:true});animateSubpage(true)
+}
+function aboutEntry(box){
+ node('h3','应用',box)
+ const entry=option(box,'关于 Relay',showAbout)
+ entry.id='aboutRelay'
+ node('span',release+'   ›',entry).className='entryValue'
+}
 function settings(){
  if(closingPanel)return
  if(native&&typeof RelayNative.presentSettings==='function'&&!$('modal').open){
@@ -4724,7 +4930,7 @@ function settings(){
   return
  }
  const scroll=opening==='settings'?$('dialogBody').scrollTop:0
- let box=dialog('外观与接收','settings');skinOptions(box);glassOptions(box);ratesPanel(box);if(winShell)desktopPrefs(box);
+ let box=dialog('设置','settings');skinOptions(box);glassOptions(box);ratesPanel(box);if(winShell)desktopPrefs(box);
  if(native&&typeof RelayNative.capabilities==='function'){
  const cap=RelayNative.capabilities(),on=!!(cap&1),float=!!(cap&4)
  node('h3','后台与悬浮窗',box)
@@ -4757,14 +4963,12 @@ function settings(){
  option(box,folder&&folder!=='downloads'?folder:'选择其他文件夹…',()=>RelayNative.askFolder(),!!folder&&folder!=='downloads')
  node('p','退到后台时只自动接收星标设备，逐次确认模式除外。',box)}
  node('h3','我的设备',box)
- if(!peers.length)node('p','请在另一台设备上打开 Relay。',box)
- for(let p of peers){let b=option(box,(p.star?'★  ':'☆  ')+p.name,()=>toggleStar(p),p.star);node('small',(p.online?'在线':'离线')+'  ·  '+p.id.slice(0,12).toUpperCase(),b.firstChild)}
- node('p','Relay 0.22'+' · 本机标识  '+identity.slice(0,12).toUpperCase(),box)
+ node('div','',box).id='settingsPeers';settingsPeers();aboutEntry(box)
  if(scroll)box.scrollTop=scroll
 }
 function toggleStar(p){if(p.online||p.star)changeTrust(p,!p.star)}
 async function changeTrust(p,on){
- try{await api('star',{id:p.id,on});p.star=on;deviceUI();document.querySelectorAll('.star').forEach(b=>{if(b.dataset.peer===p.id)b.classList.add('bounce')});if(opening==='settings')settings();else closePanel();notify(on?'已加入星标':'已取消星标')}catch(e){notify(e.message)}
+ try{await api('star',{id:p.id,on});p.star=on;touchCue('star');deviceUI();document.querySelectorAll('.star').forEach(b=>{if(b.dataset.peer===p.id)b.classList.add('bounce')});if(opening==='settings')settingsPeers();notify(on?'已加入星标':'已取消星标')}catch(e){notify(e.message)}
 }
 $('link').onclick=$('settings').onclick=$('inSettings').onclick=settings
 $('close').onclick=()=>closePanel()
@@ -4922,15 +5126,16 @@ async function refreshPeers(offline=''){
  if(!limitMotion)btn.firstElementChild.animate([{transform:'rotate(0)'},{transform:'rotate(360deg)'}],{duration:800,easing:'cubic-bezier(.22,.65,.26,1)'})
  try{
  const data=await api('refresh');wakeRelay()
- if(data.lan===false){notify('未连接局域网');return}
+ if(data.lan===false&&!flashMode){notify('未连接局域网');return}
  await delay(1050)
- const count=peers.filter(p=>p.online).length
+ const count=visibleRelayPeers().length
+ if(flashMode&&!mode){readFlash(true);notify(count?'已连接 '+count+' 台设备':'正在查找闪连设备');return}
  if(offline&&!peers.some(p=>p.name===offline&&p.online))notify(offline+' 已离线')
  else notify(count?'已发现 '+count+' 台在线设备':'暂未发现设备，请在同一 Wi-Fi 打开 Relay')
  }catch{notify('刷新失败，请检查网络连接')}
  finally{refreshing=false;btn.removeAttribute('aria-busy')}
 }
-$('refresh').onclick=$('inRefresh').onclick=()=>flashMode&&!mode?flashCommand('retry'):refreshPeers()
+$('refresh').onclick=$('inRefresh').onclick=()=>flashMode&&!mode&&!flashInfo.connected?flashCommand('retry'):refreshPeers()
 // Read the latest receipts first. Older pages are local data, never arrival animations.
 let pendingOlder='',historyLoading=false,historyWarning=false
 async function loadOlder(){
@@ -5043,14 +5248,14 @@ async function poll(){
  clearTimeout(pollTimer)
  try{
  if(drag&&!drag.scripted&&(!drag.el.isConnected||!drag.cap?.hasPointerCapture(drag.id)))releaseInput()
- const revision=receiptRevision
+ const revision=receiptRevision,flashSequence=pcFlashSequence
  let data=await api('state',{cursor});if(removingReceipt||receiptRevision!==revision)return
  if(drag){if(drag.dest&&!data.peers.some(p=>p.online&&p.id===drag.dest)){drag.dest=null;endMotion()}return}cursor=data.cursor;identity=data.self;policy=data.mode;syncStyle(data.styleStamp)
  if(JSON.stringify(peers)!==JSON.stringify(data.peers)){peers=data.peers
  if(!peers.some(p=>p.id===pickedTarget&&p.online))pickedTarget=''
  if(!recipient()){peer=null;pickedTarget=''}
- if(flashMode)readFlash(true);else deviceUI();if(opening==='settings')settings();if(native)RelayNative.settingsPeers?.()}
- if(window.__relayFlashSync)window.__relayFlashSync(data)
+ if(flashMode)readFlash(true);else deviceUI();if(opening==='settings')settingsPeers();if(native)RelayNative.settingsPeers?.()}
+ if(window.__relayFlashSync)window.__relayFlashSync(data,flashSequence)
  if(awaiting&&!data.pending.some(o=>o.id===awaiting.id)){awaiting=null;closePanel()}
  if(shownNote&&data.clip?.id!==shownNote.id){if(opening==='note')closePanel();discardNote()}
  let pending=data.pending[0]

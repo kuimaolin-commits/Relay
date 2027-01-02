@@ -22,7 +22,7 @@ function readFlash(force=false){
  const encoded=(flashNative?RelayNative.flashState():window.__relayFlash.state())||'{}'
  if(!flashMode){
   const state=JSON.parse(encoded)
-  $('resumeFlash').hidden=!state.active
+  $('resumeFlash').hidden=!(state.active&&state.connected)
   if(!flashChanging&&state.active&&force==='restore')chooseTransport(true)
   return
  }
@@ -32,18 +32,31 @@ function readFlash(force=false){
  const online=visibleRelayPeers(),d=flashInfo,ready=online.length>0&&d.connected
  const band=d.frequency>=5925?'6 GHz':d.frequency>=4900?'5 GHz':d.frequency>=2400?'2.4 GHz':''
  if(!ready&&autoTarget){autoTarget='';peer=pickedTarget=''}
- if(ready&&!autoTarget){
+ if(ready&&!autoTarget&&online.length===1){
   autoTarget=online[0].id;peer=pickedTarget=autoTarget
   if(!document.hidden&&!mode&&!busy)signalPick(peer)
  }
- const waiting=!d.active&&!d.busy
- $('flashDiscovery').dataset.phase=ready?'ready':d.joining||d.connected?'joining':waiting?'idle':'scan'
- $('flashHeading').textContent=ready?'闪连已就绪':d.busy?'其他直连正在使用':d.joining?'正在建立直连':d.connected?'正在确认设备':waiting?'闪连待启动':'发现附近的设备'
- $('flashDetail').textContent=ready?(band?band+' · Wi-Fi 直连':d.ap?'同一闪连网络 · 无需路由器':'已通过 Wi-Fi 直连 · 无需路由器'):d.busy?'请先在设置里断开其他直连或热点':d.help?d.help:waiting?'正在启动附近发现…':d.status||'请对方也打开「闪连互传」'
+ const waiting=!d.active&&!d.busy,openSettings=flashNative&&!!d.help,failed=waiting&&!!(d.help||d.status)
+ let phase='scan',heading=d.ap?'等待设备加入':'正在查找附近设备',detail=d.status||'请在另一台设备上打开「闪连互传」'
+ if(ready){
+  phase='ready';heading='闪连已就绪'
+  detail=band?band+' · Wi-Fi 直连':d.ap?'已加入闪连网络':'已通过 Wi-Fi 直连'
+ }else if(d.busy){
+  phase='idle';heading='其他直连正在使用';detail='请先在设置里断开其他直连或热点'
+ }else if(d.connected){
+  phase='joining';heading='正在确认设备';detail='直连已建立，正在等待对方的 Relay 响应'
+ }else if(d.joining){
+  phase='joining';heading='正在建立直连'
+ }else if(waiting){
+  phase=failed?'error':'idle';heading=openSettings?'需要系统授权':failed?'闪连暂不可用':'闪连待启动'
+  detail=d.status||'请在两台设备上打开「闪连互传」'
+ }
+ $('flashDiscovery').dataset.phase=phase
+ $('flashHeading').textContent=heading;$('flashDetail').textContent=detail
  const b=$('flashAction')
  b.hidden=!waiting&&!ready&&!d.joining&&!d.connected
- b.textContent=ready||d.connected?'断开':d.joining?'取消':d.help?'去设置':'重试'
- b.onclick=()=>{if(d.connected||d.joining)closeFlashConnection();else flashCommand(d.help?'help':'retry')}
+ b.textContent=ready||d.connected?'断开':d.joining?'取消':openSettings?'去设置':'重试'
+ b.onclick=()=>{if(d.connected||d.joining)closeFlashConnection();else flashCommand(openSettings?'help':'retry')}
  $('deviceTitle').textContent=ready?'已连接设备':online.length?'附近设备':'可闪连的设备'
  $('deviceTitle').hidden=!ready&&!d.devices?.length
  $('devices').hidden=$('deviceTitle').hidden
@@ -55,7 +68,7 @@ function renderFlashCandidates(container){
   el.innerHTML=icon('phone')+'<div><strong></strong><small>轻点连接</small></div>'+flashBolt
   el.querySelector('strong').textContent=d.name
   el.setAttribute('aria-label','闪连 '+d.name)
-  el.onclick=()=>flashCommand('join',d.key)
+  el.onclick=()=>{touchCue('select');flashCommand('join',d.key)}
  }
 }
 function chooseTransport(direct,disconnected=false){

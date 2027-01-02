@@ -1,4 +1,4 @@
-#define Release "0.23"
+#define Release "0.24"
 #define Payload "..\..\..\outputs\Relay"
 
 [Setup]
@@ -7,6 +7,7 @@ AppName=Relay
 AppVersion={#Release}
 AppVerName=Relay {#Release}
 AppPublisher=Relay
+AppPublisherURL=https://github.com/kuimaolin-commits/Relay
 VersionInfoVersion={#Release}.0.0
 VersionInfoDescription=Relay 局域网互传安装程序
 DefaultDirName={localappdata}\Programs\Relay

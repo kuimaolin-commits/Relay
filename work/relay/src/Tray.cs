@@ -15,8 +15,8 @@ using Forms=System.Windows.Forms;
 using Path=System.IO.Path;
 [assembly:System.Reflection.AssemblyTitle("Relay")]
 [assembly:System.Reflection.AssemblyProduct("Relay")]
-[assembly:System.Reflection.AssemblyFileVersion("0.23.0.0")]
-[assembly:System.Reflection.AssemblyVersion("0.23.0.0")]
+[assembly:System.Reflection.AssemblyFileVersion("0.24.0.0")]
+[assembly:System.Reflection.AssemblyVersion("0.24.0.0")]
 class Tray : Application{
  [System.Runtime.InteropServices.DllImport("shell32.dll")]
  static extern int SHGetKnownFolderPath([System.Runtime.InteropServices.MarshalAs(System.Runtime.InteropServices.UnmanagedType.LPStruct)] Guid id,uint flags,IntPtr token,out IntPtr path);
@@ -66,7 +66,19 @@ class Tray : Application{
    child.StandardInput.Flush();
   }catch{SendPage("folder-error");}
  }
+ const string Repository="https://github.com/kuimaolin-commits/Relay";
  static void DesktopCommand(string key){
+ // Never pass a URL supplied by WebView content to the Windows shell.
+ if(key=="github"){
+  try{Process.Start(new ProcessStartInfo(Repository){UseShellExecute=true});}
+  catch{SendPage("github-error");}
+  return;
+ }
+ if(key=="copy-github"){
+  try{Clipboard.SetText(Repository);SendPage("github-copied");}
+  catch{SendPage("github-copy-error");}
+  return;
+ }
  if(key=="quit"){app.Dispatcher.BeginInvoke(new Action(Stop));return;}
  if(key=="inbox"){OpenInbox();return;}
  if(key=="folder-pick"||key=="folder-default"){ChooseInbox(key=="folder-default");return;}
@@ -101,7 +113,36 @@ class Tray : Application{
  static Window shell;
  static Microsoft.Web.WebView2.Wpf.WebView2 page;
  static Grid caption,layout;static TextBlock appName;
- static bool night;
+ static bool night,nativeFrame;
+ const int DWMWA_USE_IMMERSIVE_DARK_MODE=20,DWMWA_WINDOW_CORNER_PREFERENCE=33;
+ const int DWMWA_CAPTION_COLOR=35,DWMWA_TEXT_COLOR=36,DWMWCP_ROUND=2;
+ [System.Runtime.InteropServices.DllImport("dwmapi.dll")]
+ static extern int DwmSetWindowAttribute(IntPtr hwnd,int attribute,ref int value,int size);
+ static bool WindowAttribute(int attribute,int value){
+  if(shell==null)return false;
+  var hwnd=new System.Windows.Interop.WindowInteropHelper(shell).Handle;
+  return hwnd!=IntPtr.Zero&&DwmSetWindowAttribute(hwnd,attribute,ref value,sizeof(int))==0;
+ }
+ static void ApplyFrame(){
+  if(!nativeFrame)return;
+  // DWM colors are COLORREF (BGR). The title bar and the page share a surface.
+  WindowAttribute(DWMWA_USE_IMMERSIVE_DARK_MODE,night?1:0);
+  WindowAttribute(DWMWA_CAPTION_COLOR,night?0x1D1B1B:0xFBF8F7);
+  WindowAttribute(DWMWA_TEXT_COLOR,night?0xF0ECEC:0x443023);
+ }
+ static void InitFrame(){
+  // Keep a normal, non-layered HWND. Windows 11 handles all four corners,
+  // shadow, DPI changes, snap layouts, taskbar bounds and maximize/restore.
+  nativeFrame=WindowAttribute(DWMWA_WINDOW_CORNER_PREFERENCE,DWMWCP_ROUND);
+  if(nativeFrame){
+   caption.Visibility=Visibility.Collapsed;
+   layout.RowDefinitions[0].Height=new GridLength(0);
+   ApplyFrame();
+  }else{
+   // Older Windows builds use the themed controls instead.
+   System.Windows.Shell.WindowChrome.SetWindowChrome(shell,new System.Windows.Shell.WindowChrome{CaptionHeight=40,ResizeBorderThickness=new Thickness(6),GlassFrameThickness=new Thickness(0),UseAeroCaptionButtons=false,CornerRadius=new CornerRadius(0)});
+  }
+ }
  static Border CaptionButton(string symbol,string label,Action action,bool exit){
  var glyph=new TextBlock{Text=symbol,FontFamily=new FontFamily("Segoe MDL2 Assets"),FontSize=11,HorizontalAlignment=HorizontalAlignment.Center,VerticalAlignment=VerticalAlignment.Center};
  var btn=new Border{Width=42,Height=30,Margin=new Thickness(2,0,2,0),CornerRadius=new CornerRadius(10),Child=glyph,Background=Brushes.Transparent,ToolTip=label};
@@ -114,7 +155,7 @@ class Tray : Application{
  return btn;
  }
  static void Skin(bool dark){
- night=dark;
+ night=dark;ApplyFrame();
  var bg=new SolidColorBrush(Col(dark?"#1B1B1D":"#F7F8FB"));
  shell.Background=caption.Background=bg;
  shell.Foreground=new SolidColorBrush(Col(dark?"#ECECF0":"#233044"));
@@ -125,8 +166,8 @@ class Tray : Application{
  if(shell!=null){shell.Show();if(shell.WindowState==WindowState.Minimized)shell.WindowState=WindowState.Normal;shell.Activate();return;}
  try{
  var ico=System.Windows.Media.Imaging.BitmapFrame.Create(new Uri(Path.Combine(home,"RelayMark.png")));
- shell=new Window{Title="Relay 0.23",Icon=ico,Width=Math.Min(SystemParameters.WorkArea.Width,1090),Height=Math.Min(SystemParameters.WorkArea.Height,760),MinWidth=725,MinHeight=488,WindowStartupLocation=WindowStartupLocation.CenterScreen,ResizeMode=ResizeMode.CanResize,UseLayoutRounding=true};
- System.Windows.Shell.WindowChrome.SetWindowChrome(shell,new System.Windows.Shell.WindowChrome{CaptionHeight=40,ResizeBorderThickness=new Thickness(6),GlassFrameThickness=new Thickness(0),UseAeroCaptionButtons=false,CornerRadius=new CornerRadius(0)});
+ shell=new Window{Title="Relay "+typeof(Tray).Assembly.GetName().Version.ToString(2),Icon=ico,Width=Math.Min(SystemParameters.WorkArea.Width,1090),Height=Math.Min(SystemParameters.WorkArea.Height,760),MinWidth=725,MinHeight=488,WindowStartupLocation=WindowStartupLocation.CenterScreen,ResizeMode=ResizeMode.CanResize,UseLayoutRounding=true};
+ shell.SourceInitialized+=(s,e)=>InitFrame();
  layout=new Grid();layout.RowDefinitions.Add(new RowDefinition{Height=new GridLength(44)});layout.RowDefinitions.Add(new RowDefinition());
  caption=new Grid();layout.Children.Add(caption);
  var brand=new StackPanel{Orientation=Orientation.Horizontal,HorizontalAlignment=HorizontalAlignment.Left,Margin=new Thickness(18,0,0,0)};
@@ -136,7 +177,7 @@ class Tray : Application{
  controls.Children.Add(CaptionButton("\uE921","最小化",()=>shell.WindowState=WindowState.Minimized,false));
  var full=CaptionButton("\uE922","最大化",()=>shell.WindowState=shell.WindowState==WindowState.Maximized?WindowState.Normal:WindowState.Maximized,false);
  controls.Children.Add(full);controls.Children.Add(CaptionButton("\uE8BB","关闭",()=>shell.Close(),true));caption.Children.Add(controls);
- shell.StateChanged+=(s,e)=>{if(minTray&&shell.WindowState==WindowState.Minimized){shell.Hide();return;}bool max=shell.WindowState==WindowState.Maximized;layout.Margin=new Thickness(max?7:0);((TextBlock)full.Child).Text=max?"\uE923":"\uE922";full.ToolTip=max?"还原":"最大化";};
+ shell.StateChanged+=(s,e)=>{if(minTray&&shell.WindowState==WindowState.Minimized){shell.Hide();return;}if(nativeFrame)return;bool max=shell.WindowState==WindowState.Maximized;layout.Margin=new Thickness(max?7:0);((TextBlock)full.Child).Text=max?"\uE923":"\uE922";full.ToolTip=max?"还原":"最大化";};
  shell.Topmost=false;shell.Deactivated+=(s,e)=>{shell.Topmost=false;System.Windows.Input.Mouse.Capture(null);};
  shell.TaskbarItemInfo=new System.Windows.Shell.TaskbarItemInfo();
  shell.Closing+=(s,e)=>{if(!closing){e.Cancel=true;if(closeExit)app.Dispatcher.BeginInvoke(new Action(Stop));else shell.Hide();}};

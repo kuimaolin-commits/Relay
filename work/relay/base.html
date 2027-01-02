@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Relay 0.21</title>
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="relay-version" content="{{RELAY_VERSION}}"><title>Relay {{RELAY_VERSION}}</title>
 <style id="relayStyle">
 .hostWindow .brand{display:none}.hostWindow aside{padding-top:18px}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -262,8 +262,8 @@ header :is(#refresh,#inRefresh){margin-left:10px;margin-right:auto;opacity:.75}:
  .pane[inert],.pane[inert] *{pointer-events:none!important}
  /*actions17*/
 </style>
-<body><aside><div class="brand"><i data-i="logo"></i>Relay</div><button id="navSend" class="sel"><i data-i="sync"></i>互传</button><button id="navGet"><i data-i="inbox"></i>已接收</button><div class="eyebrow">我的设备</div><div id="sidebar"></div><div class="spacer"></div><button id="link"><i data-i="settings"></i>接收与信任</button><div id="thispc"><i data-i="pc"></i>Windows · 0.23</div></aside>
-<main><div id="pageStack"><div class="pane" id="pane"><div id="feed" class="sendFeed"><header><h1 id="title">互传</h1><button id="refresh" class="tool" aria-label="刷新附近设备" title="刷新附近设备"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M20 4v6h-6M4 20v-6h6M20 10a8.2 8.2 0 0 0-14.5-3M4 14a8.2 8.2 0 0 0 14.5 3"/></svg></button><button id="settings" class="tool" aria-label="连接设置"><i data-i="settings"></i></button></header>
+<body><aside><div class="brand"><i data-i="logo"></i>Relay</div><button id="navSend" class="sel"><i data-i="sync"></i>互传</button><button id="navGet"><i data-i="inbox"></i>已接收</button><div class="eyebrow">我的设备</div><div id="sidebar"></div><div class="spacer"></div><button id="link"><i data-i="settings"></i>设置</button><div id="thispc"><i data-i="pc"></i>Windows · {{RELAY_VERSION}}</div></aside>
+<main><div id="pageStack"><div class="pane" id="pane"><div id="feed" class="sendFeed"><header><h1 id="title">互传</h1><button id="refresh" class="tool" aria-label="刷新附近设备" title="刷新附近设备"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M20 4v6h-6M4 20v-6h6M20 10a8.2 8.2 0 0 0-14.5-3M4 14a8.2 8.2 0 0 0 14.5 3"/></svg></button><button id="settings" class="tool" aria-label="设置"><i data-i="settings"></i></button></header>
 <button id="resumeFlash" hidden>闪连仍已连接<span>返回闪连 ›</span></button>
 <section id="flashDiscovery" hidden aria-label="闪连互传">
  <div id="flashSignal" aria-hidden="true">
@@ -276,13 +276,13 @@ header :is(#refresh,#inRefresh){margin-left:10px;margin-right:auto;opacity:.75}:
 <div class="row"><h2><span id="sectionTitle">最近文件</span><span id="count">0</span></h2><div id="deskActions" class="buttons"><button class="secondary" id="pick" aria-haspopup="menu"><i data-i="plus"></i>添加文件</button><button class="clipAction" id="pasteDesk">剪贴板</button></div><button id="more" class="tool" aria-label="文件选项"><i data-i="dots"></i></button></div>
 <div id="mobileActions"><button class="primary" id="choose" aria-haspopup="menu"><i data-i="plus"></i>添加文件</button><button class="clipAction" id="clipboard">剪贴板</button></div>
 <button id="access" hidden>允许显示最近的照片、音乐和视频</button><div id="list"></div></div><div id="foot"></div><i class="topShade" aria-hidden="true"></i></div>
-<div class="pane parked" inert id="inPane"><div id="inFeed"><header><h1 id="inTitle">已接收</h1><button id="inRefresh" class="tool" aria-label="刷新附近设备" title="刷新附近设备"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M20 4v6h-6M4 20v-6h6M20 10a8.2 8.2 0 0 0-14.5-3M4 14a8.2 8.2 0 0 0 14.5 3"/></svg></button><button id="inSettings" class="tool" aria-label="连接设置"><i data-i="settings"></i></button></header>
+<div class="pane parked" inert id="inPane"><div id="inFeed"><header><h1 id="inTitle">已接收</h1><button id="inRefresh" class="tool" aria-label="刷新附近设备" title="刷新附近设备"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M20 4v6h-6M4 20v-6h6M20 10a8.2 8.2 0 0 0-14.5-3M4 14a8.2 8.2 0 0 0 14.5 3"/></svg></button><button id="inSettings" class="tool" aria-label="设置"><i data-i="settings"></i></button></header>
 <div class="row"><h2>收件箱<span id="inCount">0</span></h2><div class="inTools"><button id="inDone" hidden>完成</button><button id="inMore" class="tool" aria-label="收件箱文件选项" disabled><i data-i="dots"></i></button></div></div>
 <div id="inList" class="inbox"></div></div><div id="inFoot"></div></div></div>
 <section id="meters" aria-label="传输进度" hidden></section>
 <div role="tablist" id="phoneTabs"><button role="tab" aria-selected="true"><i data-i="sync"></i><span data-qg-text>互传</span></button><button role="tab" aria-selected="false"><i data-i="inbox"></i><span data-qg-text>接收</span></button></div>
 </main><canvas id="fx"></canvas><div id="toast" hidden></div><input type="file" multiple hidden id="input">
-<dialog id="modal"><div class="dialogHead"><h2 id="modalTitle"></h2><button class="tool" id="close" aria-label="关闭"><i data-i="x"></i></button></div><div id="dialogBody"></div><p id="message"></p></dialog>
+<dialog id="modal" aria-labelledby="modalTitle"><div class="dialogHead"><button id="aboutBack" class="tool" aria-label="返回设置"><svg width="20" height="20" fill="none" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><h2 id="modalTitle"></h2><button class="tool" id="close" aria-label="关闭"><i data-i="x"></i></button></div><div id="dialogBody"></div><p id="message"></p></dialog>
 <!-- qyin:runtime -->
 <script>
 const $=id=>document.getElementById(id),paths={folder:'M3 6h7l2 2h9v12H3z',sync:'M3 8h17l-5-5M21 16H4l5 5',inbox:'M7 4h10l4 11v5H3v-5zm-4 11h5l2 2h4l2-2h5',up:'M12 20V4m-7 7 7-7 7 7',down:'M12 4v16m-7-7 7 7 7-7',plus:'M4 12h16M12 4v16',pc:'M3 4h18v13H3zM8 21h8m-4 0v-4',phone:'M8 2h8q2 0 2 2v16q0 2-2 2H8q-2 0-2-2V4q0-2 2-2M11 19h2',file:'M5 2h9l5 5v15H5zM13 2v6h6M9 13h6m-6 4h5',ok:'m5 12 4 4 10-10',x:'M6 6l12 12M18 6 6 18',left:'M20 12H4m7-7-7 7 7 7',right:'M4 12h16m-7-7 7 7-7 7',logo:'M2 15 10 7h10l-4-4m6 6-8 8H4l4 4',dots:'M4 12h.2m7.7 0h.2m7.7 0h.2',settings:'M9.5 3 10 1.9h4L15 4l2.3 1.4 2.3-.4 2 3.5-1.6 2v3l1.6 2-2 3.5-2.3-.4L15 20l-1 2.1h-4L9 20l-2.3-1.4-2.3.4-2-3.5 1.6-2v-3l-1.6-2 2-3.5 2.3.4L9 4ZM16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0'}
@@ -310,11 +310,12 @@ function deviceUI(){
  for(const p of online){
   const el=document.createElement('button');el.className='machine'+(p.id===peer?' current':'');el.dataset.device=p.id
   el.innerHTML=icon(p.type==='pc'||(!p.type&&mobile)?'pc':'phone')+'<div><strong></strong><small></small></div>'
-  el.querySelector('strong').textContent=p.name;el.querySelector('small').textContent=flashMode?'Wi-Fi 直连':p.id===peer&&canPreview()?'已连接 · 可预览':'已连接'
-  el.onclick=()=>{if(drag||busy||!p.online)return;peer=pickedTarget=peer===p.id?'':p.id;deviceUI();if(peer)signalPick(peer)}
+  el.querySelector('strong').textContent=p.name;el.setAttribute('aria-pressed',String(p.id===peer))
+  el.querySelector('small').textContent=p.id===peer?(flashMode?'已选择 · 直连':canPreview()?'已选择 · 可预览':'已选择'):flashMode?'直连在线':'在线'
+  el.onclick=()=>{if(drag||busy||!p.online)return;peer=pickedTarget=peer===p.id?'':p.id;touchCue('select');deviceUI();if(peer)signalPick(peer)}
   const box=document.createElement('div');box.className='deviceWrap';box.append(el);devices.append(box)
   el.title=p.name;const fav=document.createElement('button');fav.className='star'+(p.star?' starred':'');fav.textContent=p.star?'★':'☆';fav.title=p.star?'取消信任':'设为信任设备';fav.onclick=()=>toggleStar(p);fav.dataset.peer=p.id;fav.setAttribute('aria-label',fav.title);fav.setAttribute('aria-pressed',String(!!p.star));box.append(fav)
-  const b=document.createElement('button');b.innerHTML=icon(p.type==='pc'?'pc':'phone');b.append(p.name+(p.star?'  ★':''));b.title=el.title;b.onclick=el.onclick;$('sidebar').append(b)
+  const b=document.createElement('button');b.innerHTML=icon(p.type==='pc'?'pc':'phone');b.append(p.name+(p.star?'  ★':''));b.title=el.title;b.setAttribute('aria-pressed',String(p.id===peer));b.onclick=el.onclick;$('sidebar').append(b)
  }
  if(!online.length){
   const empty=document.createElement('button');empty.className='noDevices'

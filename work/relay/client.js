@@ -31,7 +31,7 @@ function closePanel(){
  const panel=$('modal')
  if(!panel.open||closingPanel)return
  cancelAnimationFrame(panelTick)
- if(opening!=='settings'||limitMotion||!panelOrigin){panel.close();return}
+ if(!['settings','about'].includes(opening)||limitMotion||!panelOrigin){panel.close();return}
  closingPanel=true
  const style=getComputedStyle(panel),from={transform:style.transform,opacity:style.opacity}
  const end=originTransform(panel);measureMotion(236)
@@ -46,7 +46,7 @@ function closePanel(){
  panelMotion=panel.animate([from,{transform:end,opacity:0}],{duration:236,easing:'cubic-bezier(.48,.04,.32,1)',fill:'forwards'})
  panelMotion.onfinish=done
 }
-$('modal').addEventListener('cancel',e=>{e.preventDefault();closePanel()})
+$('modal').addEventListener('cancel',e=>{e.preventDefault();navigatePanelBack()})
 function dialog(title,kind){
  clearTimeout(timer);$('toast').hidden=true;closeChoice()
  if(drag)releaseInput()
@@ -87,7 +87,9 @@ try{themePref=native?RelayNative.skin():localStorage.getItem('relaySkin')||'auto
 function setSkin(choice){
  themePref=choice
  const dark=choice==='dark'||choice==='auto'&&(native?RelayNative.darkSystem():scheme.matches)
- document.documentElement.dataset.skin=dark?'dark':'light'
+ const nextSkin=dark?'dark':'light',changed=document.documentElement.dataset.skin!==nextSkin
+ document.documentElement.dataset.skin=nextSkin
+ if(changed)document.querySelectorAll('.art img[data-ext]').forEach(img=>{img.src=iconTile(img.dataset.ext)})
  document.documentElement.style.colorScheme=dark?'dark':'light'
  window.chrome?.webview?.postMessage(dark?"dark":"light")
  if(native)RelayNative.appearance(choice,dark)
@@ -107,7 +109,7 @@ function glassOptions(box){
 function skinOptions(box){
  node('h3','外观',box)
  const row=node('div','',box);row.className='rates skin'
- for(const [id,label] of [['auto','跟随系统'],['light','白色'],['dark','黑色']]){
+ for(const [id,label] of [['auto','跟随系统'],['light','浅色'],['dark','深色']]){
  const b=node('button',label,row)
  const mark=()=>{b.classList.toggle('sel',themePref===id);b.setAttribute('aria-pressed',String(themePref===id))}
  b.onclick=()=>{setSkin(id);row.querySelectorAll('button').forEach(el=>el.mark())};b.mark=mark;mark()
@@ -227,7 +229,7 @@ function transferTick(m){
 }
 function appBack(){
  if(closeChoice())return true
- if($('modal').open){closePanel();return true}
+ if($('modal').open){navigatePanelBack();return true}
  if(drag){finish({pointerId:drag.id});return true}
  if(mode===1&&selectingInbox){leaveInbox();return true}
  if(mode===1){switchMode(0);return true}
@@ -275,16 +277,24 @@ function desktopPrefs(box){
  node('h3','启动与窗口',box)
  const run=key=>window.chrome.webview.postMessage('desktop:'+key)
  if(!winOptions){run('read');return}
- const toggle=(name,i,key)=>option(box,name,()=>run(key),winOptions[i]==='1')
- toggle('登录 Windows 后自动启动到托盘',0,'startup')
+ const group=node('div','',box);group.className='switchGroup'
+ const toggle=(name,i,key,invert=false)=>{
+  const b=node('button',name,group);b.type='button';b.setAttribute('role','switch')
+  b.dataset.pref=key;b.setAttribute('aria-checked',String((winOptions[i]==='1')!==invert))
+  b.onclick=()=>run(key)
+ }
+ toggle('登录后自动启动到托盘',0,'startup')
  toggle('最小化时收起到托盘',1,'min')
- const close=winOptions[2]==='1'
- option(box,'关闭窗口时留在托盘',()=>{if(close)run('close')},!close)
- option(box,'关闭窗口时退出应用',()=>{if(!close)run('close')},close)
- option(box,'立即收起到托盘',()=>{closePanel();run('tray')})
- option(box,'退出 Relay',()=>run('quit'))
+ toggle('关闭窗口时留在托盘',2,'close',true)
+ node('p',winOptions[2]==='1'?'关闭窗口将退出 Relay，并停止接收。':'关闭窗口后仍能接收文件。',box)
+ const actions=node('div','',box);actions.className='windowActions'
+ option(actions,'收起到托盘',()=>{closePanel();run('tray')})
+ option(actions,'退出 Relay',()=>run('quit'))
 }
 if(winShell)window.chrome.webview.addEventListener?.('message',({data})=>{
+ if(data==='github-error')projectStatus('打不开浏览器，请复制项目链接')
+ if(data==='github-copied')projectStatus('已复制项目链接')
+ if(data==='github-copy-error')projectStatus('剪贴板正忙，请稍后重试')
  if(data==='folder-error'){
   const msg='无法写入此文件夹，请检查磁盘连接和权限。'
   if($('modal').open)$('message').textContent=msg
@@ -294,9 +304,76 @@ if(winShell)window.chrome.webview.addEventListener?.('message',({data})=>{
  if(data==='incoming-clip')wakeRelay()
  if(data==='prefs-error')notify('设置未保存，请检查登录启动项或系统权限')
  if(typeof data==='string'&&/^prefs:[01]{3}$/.test(data)){
- winOptions=data.slice(6);if(opening==='settings')settings()
+ const focus=document.activeElement?.dataset?.pref,changed=winOptions!==data.slice(6)
+ winOptions=data.slice(6)
+ if(changed&&opening==='settings'){settings();if(focus)document.querySelector('[data-pref="'+focus+'"]')?.focus({preventScroll:true})}
  }
 })
+let settingsOffset=0
+const release=document.querySelector('meta[name="relay-version"]').content
+const projectURL='{{RELAY_REPOSITORY}}'
+function settingsPeers(){
+ const list=$('settingsPeers');if(!list||opening!=='settings')return
+ const focused=document.activeElement?.dataset?.trustId
+ list.replaceChildren()
+ if(!peers.length)node('p','请在另一台设备上打开 Relay。',list)
+ for(const p of peers){
+  const b=option(list,(p.star?'★  ':'☆  ')+p.name,()=>toggleStar(p),p.star)
+  b.dataset.trustId=p.id;b.setAttribute('aria-pressed',String(!!p.star))
+  node('small',(p.online?'在线':'离线')+'  ·  '+p.id.slice(0,12).toUpperCase(),b.firstChild)
+  if(focused===p.id)b.focus({preventScroll:true})
+ }
+}
+function navigatePanelBack(){
+ if(closingPanel)return
+ if(opening!=='about'){closePanel();return}
+ settings()
+ $('dialogBody').scrollTop=settingsOffset
+ $('aboutRelay')?.focus({preventScroll:true})
+ animateSubpage(false)
+}
+$('aboutBack').onclick=navigatePanelBack
+$('modal').addEventListener('keydown',e=>{
+ if(opening==='about'&&e.altKey&&e.key==='ArrowLeft'){e.preventDefault();navigatePanelBack()}
+})
+function animateSubpage(forward){
+ if(limitMotion)return
+ $('dialogBody').animate([{opacity:.32,transform:'translateX('+(forward?20:-14)+'px)'},{opacity:1,transform:'none'}],{duration:210,easing:'cubic-bezier(.2,.8,.22,1)'})
+}
+function projectStatus(text){
+ if(opening==='about'&&$('projectStatus'))$('projectStatus').textContent=text
+}
+function showAbout(){
+ if(closingPanel||opening!=='settings')return
+ settingsOffset=$('dialogBody').scrollTop
+ const box=dialog('关于 Relay','about')
+ const hero=node('div','',box);hero.className='aboutHero'
+ const mark=node('img','',hero);mark.width=mark.height=76;mark.alt='';mark.src='data:image/png;base64,{{RELAY_MARK}}'
+ node('strong','Relay',hero)
+ node('span',(native?'Android':winShell?'Windows x64':'网页版')+'   ·   '+release,hero).id='aboutVersion'
+ node('p','在附近设备间传送文件和临时文字',hero)
+ const link=node('a','',box)
+ Object.assign(link,{id:'projectLink',href:projectURL,target:'_blank',rel:'noopener noreferrer',referrerPolicy:'no-referrer',title:projectURL})
+ const text=node('div','',link)
+ node('strong','GitHub 项目',text);node('span',new URL(projectURL).pathname.slice(1),text)
+ link.insertAdjacentHTML('beforeend','<svg width="20" height="20" fill="none" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>')
+ if(winShell)link.onclick=e=>{e.preventDefault();window.chrome.webview.postMessage('desktop:github')}
+ const copy=node('button','复制链接',box);copy.id='copyProject'
+ copy.onclick=async()=>{
+  if(winShell){window.chrome.webview.postMessage('desktop:copy-github');return}
+  try{await navigator.clipboard.writeText(projectURL);projectStatus('已复制项目链接')}
+  catch{projectStatus('请长按或右键点击项目链接进行复制')}
+ }
+ const status=node('div','',box);status.id='projectStatus';status.setAttribute('role','status')
+ if(identity)node('div','本机标识   '+identity.slice(0,12).toUpperCase(),box).className='localId'
+ box.scrollTop=0;$('aboutBack').focus({preventScroll:true});animateSubpage(true)
+}
+function aboutEntry(box){
+ node('h3','应用',box)
+ const entry=option(box,'关于 Relay',showAbout)
+ entry.id='aboutRelay'
+ node('span',release+'   ›',entry).className='entryValue'
+}
 function settings(){
  if(closingPanel)return
  if(native&&typeof RelayNative.presentSettings==='function'&&!$('modal').open){
@@ -306,7 +383,7 @@ function settings(){
   return
  }
  const scroll=opening==='settings'?$('dialogBody').scrollTop:0
- let box=dialog('外观与接收','settings');skinOptions(box);glassOptions(box);ratesPanel(box);if(winShell)desktopPrefs(box);
+ let box=dialog('设置','settings');skinOptions(box);glassOptions(box);ratesPanel(box);if(winShell)desktopPrefs(box);
  if(native&&typeof RelayNative.capabilities==='function'){
  const cap=RelayNative.capabilities(),on=!!(cap&1),float=!!(cap&4)
  node('h3','后台与悬浮窗',box)
@@ -339,14 +416,12 @@ function settings(){
  option(box,folder&&folder!=='downloads'?folder:'选择其他文件夹…',()=>RelayNative.askFolder(),!!folder&&folder!=='downloads')
  node('p','退到后台时只自动接收星标设备，逐次确认模式除外。',box)}
  node('h3','我的设备',box)
- if(!peers.length)node('p','请在另一台设备上打开 Relay。',box)
- for(let p of peers){let b=option(box,(p.star?'★  ':'☆  ')+p.name,()=>toggleStar(p),p.star);node('small',(p.online?'在线':'离线')+'  ·  '+p.id.slice(0,12).toUpperCase(),b.firstChild)}
- node('p','Relay 0.22'+' · 本机标识  '+identity.slice(0,12).toUpperCase(),box)
+ node('div','',box).id='settingsPeers';settingsPeers();aboutEntry(box)
  if(scroll)box.scrollTop=scroll
 }
 function toggleStar(p){if(p.online||p.star)changeTrust(p,!p.star)}
 async function changeTrust(p,on){
- try{await api('star',{id:p.id,on});p.star=on;deviceUI();document.querySelectorAll('.star').forEach(b=>{if(b.dataset.peer===p.id)b.classList.add('bounce')});if(opening==='settings')settings();else closePanel();notify(on?'已加入星标':'已取消星标')}catch(e){notify(e.message)}
+ try{await api('star',{id:p.id,on});p.star=on;touchCue('star');deviceUI();document.querySelectorAll('.star').forEach(b=>{if(b.dataset.peer===p.id)b.classList.add('bounce')});if(opening==='settings')settingsPeers();notify(on?'已加入星标':'已取消星标')}catch(e){notify(e.message)}
 }
 $('link').onclick=$('settings').onclick=$('inSettings').onclick=settings
 $('close').onclick=()=>closePanel()
@@ -504,15 +579,16 @@ async function refreshPeers(offline=''){
  if(!limitMotion)btn.firstElementChild.animate([{transform:'rotate(0)'},{transform:'rotate(360deg)'}],{duration:800,easing:'cubic-bezier(.22,.65,.26,1)'})
  try{
  const data=await api('refresh');wakeRelay()
- if(data.lan===false){notify('未连接局域网');return}
+ if(data.lan===false&&!flashMode){notify('未连接局域网');return}
  await delay(1050)
- const count=peers.filter(p=>p.online).length
+ const count=visibleRelayPeers().length
+ if(flashMode&&!mode){readFlash(true);notify(count?'已连接 '+count+' 台设备':'正在查找闪连设备');return}
  if(offline&&!peers.some(p=>p.name===offline&&p.online))notify(offline+' 已离线')
  else notify(count?'已发现 '+count+' 台在线设备':'暂未发现设备，请在同一 Wi-Fi 打开 Relay')
  }catch{notify('刷新失败，请检查网络连接')}
  finally{refreshing=false;btn.removeAttribute('aria-busy')}
 }
-$('refresh').onclick=$('inRefresh').onclick=()=>flashMode&&!mode?flashCommand('retry'):refreshPeers()
+$('refresh').onclick=$('inRefresh').onclick=()=>flashMode&&!mode&&!flashInfo.connected?flashCommand('retry'):refreshPeers()
 // Read the latest receipts first. Older pages are local data, never arrival animations.
 let pendingOlder='',historyLoading=false,historyWarning=false
 async function loadOlder(){
@@ -625,14 +701,14 @@ async function poll(){
  clearTimeout(pollTimer)
  try{
  if(drag&&!drag.scripted&&(!drag.el.isConnected||!drag.cap?.hasPointerCapture(drag.id)))releaseInput()
- const revision=receiptRevision
+ const revision=receiptRevision,flashSequence=pcFlashSequence
  let data=await api('state',{cursor});if(removingReceipt||receiptRevision!==revision)return
  if(drag){if(drag.dest&&!data.peers.some(p=>p.online&&p.id===drag.dest)){drag.dest=null;endMotion()}return}cursor=data.cursor;identity=data.self;policy=data.mode;syncStyle(data.styleStamp)
  if(JSON.stringify(peers)!==JSON.stringify(data.peers)){peers=data.peers
  if(!peers.some(p=>p.id===pickedTarget&&p.online))pickedTarget=''
  if(!recipient()){peer=null;pickedTarget=''}
- if(flashMode)readFlash(true);else deviceUI();if(opening==='settings')settings();if(native)RelayNative.settingsPeers?.()}
- if(window.__relayFlashSync)window.__relayFlashSync(data)
+ if(flashMode)readFlash(true);else deviceUI();if(opening==='settings')settingsPeers();if(native)RelayNative.settingsPeers?.()}
+ if(window.__relayFlashSync)window.__relayFlashSync(data,flashSequence)
  if(awaiting&&!data.pending.some(o=>o.id===awaiting.id)){awaiting=null;closePanel()}
  if(shownNote&&data.clip?.id!==shownNote.id){if(opening==='note')closePanel();discardNote()}
  let pending=data.pending[0]

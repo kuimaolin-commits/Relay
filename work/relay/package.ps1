@@ -1,4 +1,4 @@
-﻿$ErrorActionPreference='Stop'
+$ErrorActionPreference='Stop'
 $root=$PWD.Path
 $tools='E:\Lucy\deepseek-harness 工作区'
 $bt="$tools\dsha_build\tools\bt\android-14"
@@ -26,7 +26,7 @@ Assert-Result
 & "$bt\aapt2.exe" link resources.zip -I $api --manifest AndroidManifest.xml -A assets -o lite.apk
 Assert-Result
 $src=@("core/GlassStyle","core/GlassMotion","core/GlassLens","core/GlassShader","view/GlassFrame","view/GlassButton") | ForEach-Object { Join-Path $lib "$_.java" }
-& "$jdk\javac.exe" -source 8 -target 8 -encoding utf-8 -classpath $api -d classes "$root\work\relay\Main.java" "$root\work\relay\src\SettingsSheet.java" "$root\work\relay\src\ShareLibrary.java" "$root\work\relay\src\MobileFiles.java" "$root\work\relay\src\Notes.java" "$root\work\relay\src\NoteOverlay.java" "$root\work\relay\src\InboxStore.java" "$root\work\relay\src\IncomingShare.java" "$root\work\relay\src\DirectLink.java" "$root\work\relay\src\FlashDiscovery.java" "$root\work\relay\src\TransferJobs.java" "$root\work\relay\src\FlashInvite.java" $src
+& "$jdk\javac.exe" -source 8 -target 8 -encoding utf-8 -classpath $api -d classes "$root\work\relay\src\Main.java" "$root\work\relay\src\SettingsSheet.java" "$root\work\relay\src\TouchFeedback.java" "$root\work\relay\src\ShareLibrary.java" "$root\work\relay\src\MobileFiles.java" "$root\work\relay\src\Notes.java" "$root\work\relay\src\NoteOverlay.java" "$root\work\relay\src\InboxStore.java" "$root\work\relay\src\IncomingShare.java" "$root\work\relay\src\DirectLink.java" "$root\work\relay\src\FlashDiscovery.java" "$root\work\relay\src\TransferJobs.java" "$root\work\relay\src\FlashInvite.java" $src
 Assert-Result
 & "$jdk\jar.exe" cf lib.jar -C classes .
 Assert-Result

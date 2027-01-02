@@ -1,22 +1,40 @@
 const extOf=f=>(f?.name?.match(/\.([A-Za-z0-9]{1,6})$/)?.[1]||'FILE').toUpperCase()
 const badges=new Map()
 function iconTile(ext){
- if(badges.has(ext))return badges.get(ext)
+ const night=document.documentElement.dataset.skin==='dark',key=(night?'D':'L')+ext
+ if(badges.has(key))return badges.get(key)
  const audio=/^(WAV|MP3|OGG|M4A|OPUS|APE|FLAC|AAC|ALAC|WMA)$/.test(ext)
  const video=/^(MP4|MOV|AVI|WEBM|MKV|M4V|WMV)$/.test(ext)
  const zip=/^(ZIP|RAR|7Z|GZ|TAR|XZ|BZ2)$/.test(ext)
- const colors=audio?['#fe9a88','#e33167']:video?['#b794ff','#6947ed']:zip?['#ffdb81','#d38127']:ext==='PDF'?['#ff8982','#c53336']:/^(CSV|XLSX?)$/.test(ext)?['#69dec2','#0d8b7a']:['#72bafe','#3266dc']
+ const palette=audio?['#fe769d','#ce2352']:video?['#ae88fe','#6848df']:zip?['#fbb746','#cc710d']:ext==='PDF'?['#ff7668','#d92f38']:/^(CSV|XLSX?|APK|APKS)$/.test(ext)?['#36c6a7','#00806f']:['#4fa8ff','#245ede']
  const tile=document.createElement('canvas');tile.width=320;tile.height=240
- const c=tile.getContext('2d'),g=c.createLinearGradient(0,0,150,260)
- g.addColorStop(0,colors[0]);g.addColorStop(1,colors[1]);c.fillStyle=g;c.fillRect(0,0,320,240)
- c.fillStyle='white';c.lineWidth=8;c.strokeStyle='white';c.lineJoin=c.lineCap='round'
- if(audio){[20,40,75,37,56,89,41,24,15].forEach((h,i)=>{c.beginPath();c.moveTo(96+16*i,99-h/2);c.lineTo(96+16*i,99+h/2);c.stroke()})}
- else if(video){c.beginPath();c.arc(160,96,47,0,7);c.stroke();c.beginPath();c.moveTo(148,73);c.lineTo(184,96);c.lineTo(148,119);c.fill()}
- else{c.beginPath();c.moveTo(124,146);c.lineTo(124,50);c.lineTo(172,50);c.lineTo(198,76);c.lineTo(198,146);c.closePath();c.stroke()
- if(zip){for(let i=0;i<6;i++)c.fillRect(147+10*(i%2),55+i*11,9,10);c.fillRect(145,122,23,11)}
- else{c.fillRect(140,95,41,7);c.fillRect(140,115,28,7)}}
- c.textAlign='center';c.font='bold 29px Segoe UI,sans-serif';c.fillText(ext,160,194)
- let url=tile.toDataURL('image/png');badges.set(ext,url);return url
+ const c=tile.getContext('2d')
+ c.fillStyle=night?'#25282f':'#f8faff';c.fillRect(0,0,320,240)
+ const tint=c.createLinearGradient(10,0,310,240)
+ tint.addColorStop(0,palette[0]+(night?'0c':'0a'));tint.addColorStop(1,palette[0]+(night?'32':'2b'))
+ c.fillStyle=tint;c.fillRect(0,0,320,240)
+ const ink=c.createLinearGradient(127,48,195,184)
+ ink.addColorStop(0,palette[0]);ink.addColorStop(1,palette[1])
+ c.fillStyle=ink;c.shadowColor=palette[1]+'33';c.shadowOffsetY=9;c.shadowBlur=15
+ c.beginPath();c.moveTo(128,44);c.lineTo(177,44);c.lineTo(210,77);c.lineTo(210,154)
+ c.quadraticCurveTo(210,170,194,170);c.lineTo(126,170);c.quadraticCurveTo(110,170,110,154)
+ c.lineTo(110,62);c.quadraticCurveTo(110,44,128,44);c.closePath();c.fill()
+ c.shadowColor='transparent';c.fillStyle='#ffffff99';c.beginPath();c.moveTo(177,44);c.lineTo(177,65);c.quadraticCurveTo(177,77,189,77);c.lineTo(210,77);c.fill()
+ c.strokeStyle='#fff';c.fillStyle='#fff';c.lineCap='round';c.lineJoin='round';c.lineWidth=6
+ if(audio){
+  ;[16,32,49,24,39,19,10].forEach((h,i)=>{c.beginPath();c.moveTo(130+10*i,117-h/2);c.lineTo(130+10*i,117+h/2);c.stroke()})
+ }else if(video){
+  c.beginPath();c.moveTo(147,95);c.lineTo(181,117);c.lineTo(147,139);c.fill()
+ }else if(zip){
+  for(let i=0;i<7;i++)c.fillRect(151+9*(i%2),44+10*i,9,9)
+  c.strokeRect(152,120,16,19)
+ }else{
+  for(const [y,w] of [[96,40],[115,51],[134,30]]){c.beginPath();c.moveTo(134,y);c.lineTo(134+w,y);c.stroke()}
+ }
+ c.fillStyle=night?'#e4e8f4':'#485774';c.textAlign='center';c.font='600 25px "Segoe UI",sans-serif';c.fillText(ext,160,211)
+ const url=tile.toDataURL('image/png')
+ if(badges.size>=48)badges.delete(badges.keys().next().value)
+ badges.set(key,url);return url
 }
 // One physical display policy for tabs, glints, drag layers and the native overlay.
 function materialDpr(){
@@ -50,6 +68,10 @@ function reportFrames(value,hz){
 }
 function ratesPanel(box){
  refreshScreen()
+ if(!native){
+  const info=node('div','',box);info.className='autoRate'
+  node('strong','动效帧率',info);node('span','跟随显示器刷新率',info);return
+ }
  node('h3','动效帧率',box)
  const row=node('div','',box);row.className='rates frameRates'
  const options=[0,...displayInfo.rates.filter(hz=>hz>=60&&hz<=240)]
@@ -334,7 +356,7 @@ function fileRow(o,received){
  if(o.url)image.src=o.url
  else if(hasFrame(f)){
   image.hidden=true;el.classList.add(o.tried&&!o.reading?'unavailable':'waiting')
- }else image.src=iconTile(extOf(f))
+ }else{image.dataset.ext=extOf(f);image.src=iconTile(image.dataset.ext)}
  if(mediaKind(f)==='video')art.classList.add('film')
  if(received&&canManageInbox()){
   const more=document.createElement('button')

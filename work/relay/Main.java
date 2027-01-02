@@ -13,20 +13,11 @@ public class Main extends Activity {
   volatile Main screen;
   volatile Receiver receiver;
   volatile boolean background=true;
-  long lastSelect,lastFeedback;
+  long lastSelect;
+  final TouchFeedback feedback;
   void cue(View view,String kind){
-   if(view==null||!view.isAttachedToWindow()||!view.isShown()||!pref.getBoolean("touch",true))return;
-   long tick=SystemClock.uptimeMillis();
-   if(tick-lastFeedback<140)return;
-   int code;
-   switch(kind){
-    case "lift":code=Build.VERSION.SDK_INT>=30?HapticFeedbackConstants.GESTURE_START:HapticFeedbackConstants.CLOCK_TICK;break;
-    case "edge":code=Build.VERSION.SDK_INT>=34?HapticFeedbackConstants.GESTURE_THRESHOLD_ACTIVATE:HapticFeedbackConstants.CLOCK_TICK;break;
-    case "copy":code=Build.VERSION.SDK_INT>=34?HapticFeedbackConstants.SEGMENT_TICK:HapticFeedbackConstants.CLOCK_TICK;break;
-    default:return;
-   }
-   // Do not bypass system touch feedback or fall back to a fixed motor burst.
-   if(view.performHapticFeedback(code))lastFeedback=tick;
+   Main page=screen;
+   if(page!=null&&page.resumed&&!page.closed)feedback.play(view,kind);
   }
   final SharedPreferences pref;
   final MobileFiles files;
@@ -50,6 +41,7 @@ public class Main extends Activity {
   Core(Context app){
    super(app);
    pref=getSharedPreferences("lan2",0);
+   feedback=new TouchFeedback(app,pref);
    files=new MobileFiles(this);
    ledger=new InboxStore(this);pool.execute(this::restoreInbox);
    if(Build.VERSION.SDK_INT>=29&&!pref.getBoolean("relaySubfolder",false)){
@@ -1237,7 +1229,7 @@ public class Main extends Activity {
  void navigateBack(){
  if(closed)return;
  if(library!=null){library.dismiss();return;}
- if(panel!=null&&panel.visible()){panel.dismiss();return;}
+ if(panel!=null&&panel.visible()){panel.back();return;}
  if(w==null)return;
  w.evaluateJavascript("typeof appBack==='function'&&appBack()",value->{if(!"true".equals(value)&&!closed)moveTaskToBack(true);});
  }
@@ -1393,7 +1385,7 @@ public class Main extends Activity {
   return value;
  }
  @JavascriptInterface public void configure(String which){runOnUiThread(()->{
-  if(which.equals("touch")){boolean on=!pref.getBoolean("touch",true);pref.edit().putBoolean("touch",on).apply();if(on)core.cue(w,"copy");}
+  if(which.equals("touch")){boolean on=!pref.getBoolean("touch",true);pref.edit().putBoolean("touch",on).apply();if(on)core.cue(w,"preview");}
   else if(which.equals("enhanced")){pref.edit().putBoolean("enhanced",!core.enhanced()).apply();core.standby();}
   else if(which.equals("keep")){
    boolean next=!pref.getBoolean("keep",true);pref.edit().putBoolean("keep",next).apply();
